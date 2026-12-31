@@ -2401,6 +2401,16 @@
         }
       }
     },
+    "Jeden Titel genau stimmen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tune Every Song Exactly"
+          }
+        }
+      }
+    },
     "Jetzige Stelle übernehmen (%@)": {
       "localizations": {
         "en": {
@@ -3441,18 +3451,18 @@
         }
       }
     },
-    "Musik ist meist auf A = 440 Hz gestimmt, dann läuft die Datei unverändert. 432 Hz und 528 Hz klingen natürlich, wie ein Tonband, das minimal langsamer oder schneller läuft (−1,8 % oder +0,9 %). Mit „Tempo beibehalten“ bleibt das Tempo gleich, Stimmen können dabei etwas künstlich klingen.": {
+    "Musik ist meist auf A = 440 Hz gestimmt, dann läuft die Datei unverändert. 432 Hz und 528 Hz klingen natürlich, wie ein Tonband, das minimal langsamer oder schneller läuft (−1,8 % oder +0,9 %). Mit „Tempo beibehalten“ bleibt das Tempo gleich, Stimmen können dabei etwas künstlich klingen. „Jeden Titel genau stimmen“ misst, wie eine Aufnahme gestimmt ist, und gleicht Abweichungen von 440 Hz aus.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Musik ist meist auf A = 440 Hz gestimmt, dann läuft die Datei unverändert. 432 Hz und 528 Hz klingen natürlich, wie ein Tonband, das minimal langsamer oder schneller läuft (−1,8 % oder +0,9 %). Mit „Tempo beibehalten“ bleibt das Tempo gleich, Stimmen können dabei etwas künstlich klingen."
+            "value": "Musik ist meist auf A = 440 Hz gestimmt, dann läuft die Datei unverändert. 432 Hz und 528 Hz klingen natürlich, wie ein Tonband, das minimal langsamer oder schneller läuft (−1,8 % oder +0,9 %). Mit „Tempo beibehalten“ bleibt das Tempo gleich, Stimmen können dabei etwas künstlich klingen. „Jeden Titel genau stimmen“ misst, wie eine Aufnahme gestimmt ist, und gleicht Abweichungen von 440 Hz aus."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Most music is tuned to A = 440 Hz; the file then plays unchanged. 432 Hz and 528 Hz sound natural, like a tape running very slightly slower or faster (−1.8% or +0.9%). With “Keep Tempo” the tempo stays the same, but voices can sound a little artificial."
+            "value": "Most music is tuned to A = 440 Hz; the file then plays unchanged. 432 Hz and 528 Hz sound natural, like a tape running very slightly slower or faster (−1.8% or +0.9%). With “Keep Tempo” the tempo stays the same, but voices can sound a little artificial. “Tune Every Song Exactly” measures how a recording is tuned and evens out differences from 440 Hz."
           }
         }
       }
@@ -4423,6 +4433,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tuning"
+          }
+        }
+      }
+    },
+    "Stimmung der Aufnahme": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tuning of the Recording"
           }
         }
       }

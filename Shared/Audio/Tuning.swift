@@ -67,6 +67,8 @@ final class PitchChain: @unchecked Sendable {
     private(set) var tuning = Tuning.standard
     /// Stimmung wie ein Tonband (Tonhöhe und Tempo gemeinsam) statt mit Zeitdehnung
     private(set) var natural = false
+    /// Wie weit die Aufnahme des laufenden Titels neben 440 Hz liegt (Cent, siehe TuningMeter)
+    private(set) var offset = 0.0
     private(set) var speed = 1.0
     private(set) var keepPitch = false
 
@@ -97,7 +99,16 @@ final class PitchChain: @unchecked Sendable {
     }
 
     /// Musikzeit je Sekunde: Tempo mal Stimmung, wenn sie natürlich ist
-    var rate: Double { speed * (natural ? tuning.ratio : 1) }
+    var rate: Double { speed * (natural ? pitchRatio : 1) }
+    /// Tatsächliche Verschiebung der Tonhöhe
+    var shiftCents: Double { tuning.shift(offset: offset) }
+    var pitchRatio: Double { offset == 0 ? tuning.ratio : pow(2, shiftCents / 1200) }
+
+    func apply(offset: Double) {
+        guard offset != self.offset else { return }
+        self.offset = offset
+        applyPitch()
+    }
 
     /// Tempo 0,5…1,5 wie beim Plattenspieler; `keepPitch` gleicht die Tonhöhe wieder aus.
     func apply(speed: Double, keepPitch: Bool) {
@@ -109,7 +120,7 @@ final class PitchChain: @unchecked Sendable {
     private func applyPitch() {
         varispeed.rate = Float(rate)
         varispeed.bypass = rate == 1
-        let semitones = (natural ? 0 : tuning.semitones) - (keepPitch ? 12 * log2(speed) : 0)
+        let semitones = (natural ? 0 : shiftCents / 100) - (keepPitch ? 12 * log2(speed) : 0)
         let original = abs(semitones) < 1e-6
         shifter.semitones = original ? 0 : Float(semitones)
         shifter.original = original

@@ -139,6 +139,69 @@ extension PlayerController {
         return d == e ? y == x + 1 : e == d + 1 && y == 1
     }
 
+    // MARK: Stimmung je Titel
+
+    private var wantsReadings: Bool { tunesExactly && !tuning.isOriginal && !isDirect }
+
+    /// Titel messen, sobald seine Datei ganz da ist
+    func tune(_ song: Song, source: TrackSource) {
+        guard wantsReadings, readings[song.id] == nil, tuningTasks[song.id] == nil else { return }
+        tuningTasks[song.id] = Task { [weak self] in
+            var r = await TuningMeter.shared.reading(song.id)
+            if r == nil, let url = try? await source.waitUntilComplete() { r = await TuningMeter.shared.measure(song.id, url: url) }
+            guard let self else { return }
+            self.tuningTasks[song.id] = nil
+            guard let r else { return }
+            self.readings[song.id] = r
+            // Läuft er schon, unauffällig hinziehen
+            if self.queue.current?.song.id == song.id, self.engine.currentToken == self.currentToken { self.applyTuning(slowly: self.isPlaying) }
+        }
+    }
+
+    /// Fertige Datei: kurz messen, damit der Titel gleich richtig beginnt
+    func tuneBeforeStart(_ song: Song, source: TrackSource) async {
+        tune(song, source: source)
+        guard source.isComplete else { return }
+        for _ in 0..<30 where tuningTasks[song.id] != nil && !Task.isCancelled { try? await Task.sleep(for: .milliseconds(20)) }
+    }
+
+    /// Einstellung geändert: laufenden und nächsten Titel messen
+    func tuneSongs() {
+        guard wantsReadings else { return }
+        if let song = queue.current?.song, let src = currentSource {
+            if readings[song.id] != nil { applyTuning() } else { tune(song, source: src) }
+        }
+        if currentToken >= 0 { schedulePreload(force: true) }
+    }
+
+    /// Ausgleich für den laufenden Titel setzen; `slowly`: mit 2 Cent je Sekunde hinziehen statt springen,
+    /// `glide`: in so vielen Sekunden
+    func applyTuning(slowly: Bool = false, glide: Double? = nil) {
+        tuningGlide?.cancel()
+        guard let song = queue.current?.song else { return }
+        var want = tunesExactly ? readings[song.id]?.cents ?? 0 : 0
+        // Lückenlose Alben behalten ihre Stimmung, solange der Unterschied nur Messtoleranz ist
+        if let t = tuned, t.song.id != song.id, Self.continues(t.song, song), tunesExactly, abs(t.offset - want) < 4 { want = t.offset }
+        tuned = (song, want)
+        let from = engine.chain.offset
+        // Nur bei gleicher Richtung gleiten: jenseits von 30 Cent wechselt der Weg
+        guard slowly || glide != nil, !tuning.isOriginal, abs(tuning.shift(offset: want) - tuning.shift(offset: from)) > 0.5, abs(want) <= 30, abs(from) <= 30 else {
+            engine.chain.apply(offset: want)
+            updateNowPlaying()
+            return
+        }
+        let step = glide.map { abs(want - from) / ($0 / 0.05) } ?? 0.1
+        tuningGlide = Task { [weak self] in
+            var now = from
+            while !Task.isCancelled, let self, now != want {
+                now = want > now ? min(want, now + step) : max(want, now - step)
+                self.engine.chain.apply(offset: now)
+                try? await Task.sleep(for: .milliseconds(50))
+            }
+            if !Task.isCancelled { self?.updateNowPlaying() }
+        }
+    }
+
     // MARK: Übergänge
 
     /// Übergang vom laufenden zum vorgemerkten Titel rechnen und nachreichen

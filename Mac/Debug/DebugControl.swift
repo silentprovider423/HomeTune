@@ -136,7 +136,7 @@ enum DebugControl {
             }
             let p = app.player
             out += "player playing=\(p.isPlaying) title=\(p.currentSong?.title ?? "-") position=\(p.position) sleep=\(p.sleepTimer)\n"
-            out += "sound mix=\(p.plannedMix.map { "Stil \($0.style.rawValue) ab \($0.leaves) s, \($0.length) s" } ?? "-") gains=\(p.gains) speed=\(p.playbackSpeed) up=\(p.queue.upNext.count) rest=\(p.queue.source.count) error=\(p.lastError ?? "-") output=\(p.directOutput.map { "\($0)" } ?? "-")\n"
+            out += "sound mix=\(p.plannedMix.map { "Stil \($0.style.rawValue) ab \($0.leaves) s, \($0.length) s" } ?? "-") gains=\(p.gains) speed=\(p.playbackSpeed) offset=\(p.engine.chain.offset) up=\(p.queue.upNext.count) rest=\(p.queue.source.count) error=\(p.lastError ?? "-") output=\(p.directOutput.map { "\($0)" } ?? "-")\n"
             try? out.write(toFile: arg, atomically: true, encoding: .utf8)
         case "scroll":
             // „scroll 0.5“ = längste Liste im Hauptfenster an diese Stelle (0…1) rollen

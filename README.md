@@ -4,7 +4,7 @@
 
 HomeTune is an independent iPhone and Mac client for self-hosted Navidrome (or any Subsonic/OpenSubsonic server). It aims to feel like the Music app on iOS 26 (library sections, album and artist pages, mini player, full-screen player, "Playing Next" queue, lyrics …) while your music stays on hardware you own.
 
-> **Status:** version 1.2.0 for iPhone and Mac ([Mac: see below](#hometune-for-mac)), tested against Navidrome 0.64 with MP3, AAC/ALAC and FLAC (up to 24 bit/96 kHz). UI in **English and German** (follows the iPhone language). Code comments are in German.
+> **Status:** version 1.4.0 for iPhone and Mac ([Mac: see below](#hometune-for-mac)), tested against Navidrome 0.64 with MP3, AAC/ALAC and FLAC (up to 24 bit/96 kHz). UI in **English and German** (follows the iPhone language). Code comments are in German.
 >
 > Built with help from [Claude Code](https://claude.com/claude-code): Apple's Music app was analysed (names and texts only, see the HomeRoll series), the design decisions and testing are mine, a lot of the Swift was written together with it.
 >
@@ -30,7 +30,7 @@ HomeTune is an independent iPhone and Mac client for self-hosted Navidrome (or a
 
 ## HomeTune for Mac
 
-A native macOS app (SwiftUI, macOS 15 or newer, version 1.3.0) that looks and works like the Music app on the Mac – same server, same engine and tuning as on the iPhone.
+A native macOS app (SwiftUI, macOS 15 or newer, version 1.4.0) that looks and works like the Music app on the Mac – same server, same engine and tuning as on the iPhone.
 
 <p align="center">
   <img src="docs/screenshots/mac-1-albums.png" width="780" alt="Mac: albums grid with the player in the toolbar">
@@ -69,6 +69,7 @@ A native macOS app (SwiftUI, macOS 15 or newer, version 1.3.0) that looks and wo
 - Original files (`stream?format=raw`), so FLAC and ALAC stay lossless; formats iOS can't read are fetched as FLAC from the server
 - **Streaming buffer**: playback starts as soon as a few seconds are there (not after the whole file); the rest keeps downloading at full speed, ~10 s of decoded audio are always queued ahead, a dropped connection resumes with an HTTP range request, and if the network really is too slow the player pauses cleanly ("buffering") instead of stuttering. The next song is fetched once the current one is complete
 - Files play untouched by default (bit-exact). Optional in *Settings → Tuning*: A = 432 Hz or A = 444 Hz ("528 Hz"), done on the device and switchable mid-song without a click. **Natural** (default): like a tape running 1.8 % slower, nothing is taken apart, so voices stay completely natural; or **Keep Tempo**: time-stretching with the tempo unchanged – details and measurements in [docs/TUNING.md](docs/TUNING.md)
+- **Tune Every Song Exactly** (on by default, only with 432/528 Hz): HomeTune measures how each recording is tuned and evens out the difference, so a song recorded at A = 443 Hz lands on 432 Hz too
 - Natural tuning is a single high-quality resampling step (440 → 432.0000 Hz, 141 dB signal-to-noise). *Keep Tempo*: `AVAudioEngine` → own Audio Unit with [signalsmith-stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch) (time-stretch, tempo-preserving) + band-limited resampling (exact pitch ratio, tempo exactly 100 %) → look-ahead peak limiter; ≈ 0.12 s fixed latency
 - **Gapless**: the next song is preloaded and scheduled sample-exactly behind the current one
 - **Equalizer** (off by default): 10 bands with presets, or up to 24 parametric filters; imports AutoEq, Equalizer APO and Peace profiles

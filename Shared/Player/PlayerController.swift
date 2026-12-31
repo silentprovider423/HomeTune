@@ -21,6 +21,7 @@ final class PlayerController {
         didSet {
             Tuning.saved = tuning
             engine.tuning = tuning
+            tuneSongs()
             updateNowPlaying()
         }
     }
@@ -32,6 +33,20 @@ final class PlayerController {
             updateNowPlaying()
         }
     }
+    /// Verstimmte Aufnahmen ausgleichen, damit jeder Titel genau auf der gewählten Stimmung liegt
+    var tunesExactly: Bool = Tuning.exact {
+        didSet {
+            Tuning.exact = tunesExactly
+            tuneSongs()
+            applyTuning()
+        }
+    }
+    /// Gemessene Stimmung der Titel dieser Sitzung
+    var readings: [String: TuningMeter.Reading] = [:]
+    /// Ausgleich des laufenden Titels (Cent) und zu welchem Titel er gehört
+    @ObservationIgnored var tuned: (song: Song, offset: Double)?
+    @ObservationIgnored var tuningTasks: [String: Task<Void, Never>] = [:]
+    @ObservationIgnored var tuningGlide: Task<Void, Never>?
     @ObservationIgnored private var tokenCounter = 0
     @ObservationIgnored private(set) var currentToken = -1
     @ObservationIgnored private var preloaded: [Int: UUID] = [:]
@@ -339,7 +354,12 @@ final class PlayerController {
                 guard token == currentToken, !Task.isCancelled else { return }
                 currentSource = src
                 let item = await item(for: entry.song, source: src, token: token, after: nil)
+                let wasPlaying = isPlaying
+                await tuneBeforeStart(entry.song, source: src)
                 guard token == currentToken, !Task.isCancelled else { return }
+                // Während der Messung auf Pause gedrückt: angehalten bleiben
+                let autoplay = autoplay && (isPlaying || !wasPlaying)
+                applyTuning()
                 applySound()
                 engine.load(item, at: seconds, autoplay: autoplay, durationHint: entry.song.durationSeconds)
                 // Ladeanzeige bleibt, bis die Engine genug gepuffert hat (onBuffering)
@@ -407,6 +427,7 @@ final class PlayerController {
             preloaded[token] = next.id
             preloadedSources = [token: src]
             engine.setNext(item)
+            tune(next.song, source: src)
             await planTransition(to: next, source: src, item: item, from: playing)
         }
     }
@@ -442,6 +463,8 @@ final class PlayerController {
         currentToken = token
         position = engine.currentToken == token ? engine.currentTime : 0
         isLoading = false
+        // Im Übergang sind noch beide zu hören: über den Rest davon hinziehen
+        applyTuning(glide: plannedMix.map { max(1, $0.length - $0.swap) })
         applySound()
         if let s = plannedMix, s.style != .crossfade { lastMixStyle = s.style.rawValue }
         currentSource = preloadedSources[token]

@@ -90,9 +90,10 @@ struct SettingsView: View {
                     if !app.player.tuning.isOriginal {
                         @Bindable var player = app.player
                         Toggle("Tempo beibehalten", isOn: $player.keepsTempo).accessibilityIdentifier("tuning.keepTempo")
+                        Toggle("Jeden Titel genau stimmen", isOn: $player.tunesExactly).accessibilityIdentifier("tuning.exact")
                     }
                 } header: { Text("Stimmung") } footer: {
-                    Text("Musik ist meist auf A = 440 Hz gestimmt, dann läuft die Datei unverändert. 432 Hz und 528 Hz klingen natürlich, wie ein Tonband, das minimal langsamer oder schneller läuft (−1,8 % oder +0,9 %). Mit „Tempo beibehalten“ bleibt das Tempo gleich, Stimmen können dabei etwas künstlich klingen.")
+                    Text("Musik ist meist auf A = 440 Hz gestimmt, dann läuft die Datei unverändert. 432 Hz und 528 Hz klingen natürlich, wie ein Tonband, das minimal langsamer oder schneller läuft (−1,8 % oder +0,9 %). Mit „Tempo beibehalten“ bleibt das Tempo gleich, Stimmen können dabei etwas künstlich klingen. „Jeden Titel genau stimmen“ misst, wie eine Aufnahme gestimmt ist, und gleicht Abweichungen von 440 Hz aus.")
                 }
                 Section {
                     NavigationLink {

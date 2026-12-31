@@ -137,6 +137,9 @@ final class AppFlowTests: XCTestCase {
         let keep = app.switches["tuning.keepTempo"].firstMatch
         XCTAssertTrue(keep.waitForExistence(timeout: 5))
         XCTAssertEqual(keep.value as? String, "0", "Standard ist natürlich")
+        let exact = app.switches["tuning.exact"].firstMatch
+        XCTAssertTrue(exact.waitForExistence(timeout: 5))
+        XCTAssertEqual(exact.value as? String, "1", "Jeden Titel genau stimmen ist Standard")
         shot("10b-settings-natural")
         t440.tap()
         XCTAssertTrue(t440.isSelected)

@@ -1,8 +1,20 @@
 # Tuning (optional)
 
-By default HomeTune plays every file untouched (440 Hz, bit-exact). In *Settings → Tuning* you can choose another tuning: at 432 Hz every track is pitched down by 1200·log2(432/440) ≈ **−31.77 cents** (A4 = 432 Hz instead of 440 Hz) on the device. A recording that isn't tuned to 440 Hz shifts by the same ratio. *528 Hz* means the conventional A4 = 444 Hz tuning (C5 = 528 Hz, +15.67 cents) – not A4 = 528 Hz. The choice only appears in *Settings → Tuning*; the player and album pages show the file format, like Apple's Lossless badge.
+By default HomeTune plays every file untouched (440 Hz, bit-exact). In *Settings → Tuning* you can choose another tuning: at 432 Hz every track is pitched down by 1200·log2(432/440) ≈ **−31.77 cents** (A4 = 432 Hz instead of 440 Hz) on the device. Recordings that aren't tuned to 440 Hz are evened out, see *Tune Every Song Exactly*. *528 Hz* means the conventional A4 = 444 Hz tuning (C5 = 528 Hz, +15.67 cents) – not A4 = 528 Hz. The choice only appears in *Settings → Tuning*; the player and album pages show the file format, like Apple's Lossless badge.
 
 Switching works instantly, also in the middle of a song, without a click.
+
+## Tune Every Song Exactly
+
+Many recordings aren't tuned to A4 = 440 Hz: old tapes, orchestras at 443 Hz, sped-up masters. Shifting those by a fixed −31.77 cents misses 432 Hz by the same amount. With *Tune Every Song Exactly* (on by default, only active with 432 or 528 Hz) HomeTune measures each song on the device and adjusts the shift.
+
+- Two 25-second sections are measured separately: find the tones in the spectrum (32768-point FFT, 110–2000 Hz), take each tone's distance to the nearest semitone, pick the most frequent value.
+- The value only counts if both sections agree within 4 cents and it clearly stands out. Otherwise (speech, percussion, quarter-tone music, songs that change their tuning) the song is treated as 440 Hz, as before.
+- Differences up to 30 cents are evened out directly. Beyond that the shorter way to the 432 Hz grid is taken – a semitone further is the same tuning.
+- The result is stored per song. A finished file is measured before it starts; if it is still loading, the running song glides to its tuning (2 cents per second). During a crossfade or AutoMix the tuning moves over within the rest of the transition. Songs of a gapless album keep one tuning when they differ by less than 4 cents.
+- At 440 Hz (original) and with exclusive output nothing is measured or changed.
+
+Measured with a private library: of 394 readable songs 296 gave a clear result; 33 % of those were more than 3 cents off, 16 % more than 10, 7 % more than 20. Fourteen songs that were 7 to 49 cents off ended up within 0.1 to 3.6 cents of the 432 Hz grid (median 0.8). Generated music at A = 443 Hz comes out at 431.98 Hz (`Tests/TuningMeterTests.swift`).
 
 ## Natural or Keep Tempo
 

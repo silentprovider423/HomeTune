@@ -517,6 +517,9 @@ struct SongSoundView: View {
                     }
                 }
                 .accessibilityIdentifier("songSound.eq")
+                if let a4 = player.readings[song.id]?.a4 {
+                    LabeledContent("Stimmung der Aufnahme", value: "A = \(a4.formatted(.number.precision(.fractionLength(1)))) Hz")
+                }
             }
             Section {
                 Toggle("Eigenes Tempo und eigener Hall", isOn: Binding(get: { rule.effect != nil }, set: {
