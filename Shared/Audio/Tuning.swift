@@ -5,7 +5,11 @@ import AVFoundation
 /// - 432 Hz: A4 = 432 Hz, 12·log2(432/440) ≈ −0,3177 Halbtöne (−31,77 Cent)
 /// - 528 Hz: konventionell die Stimmung A4 = 444 Hz (dann liegt C5 bei 528 Hz), +15,67 Cent –
 ///   NICHT A4 = 528 Hz (das wären +3,15 Halbtöne). Wie die Frequenz-App: toA4Tuning(528) = 444.
-/// Das Tempo bleibt immer exakt gleich (rate = 1).
+///
+/// Zwei Wege zur anderen Stimmung:
+/// - natürlich (ab Werk): wie ein Tonband, das etwas langsamer bzw. schneller läuft. Nur umgetastet, nichts wird zerlegt,
+///   Stimmen klingen echt; das Tempo ändert sich im selben Verhältnis (432 Hz: 1,82 % langsamer).
+/// - Tempo beibehalten: Zeitdehnung, das Tempo bleibt exakt gleich.
 enum Tuning: String, CaseIterable, Identifiable, Sendable {
     case hz440 = "440"
     case hz432 = "432"
@@ -36,6 +40,13 @@ enum Tuning: String, CaseIterable, Identifiable, Sendable {
     var cents: Double { 100 * semitones }
     var isOriginal: Bool { self == .hz440 }
 
+    static let keepTempoKey = "tuning.keepTempo"
+    /// „Tempo beibehalten“ (Standard: aus = natürlich)
+    static var keepsTempo: Bool {
+        get { UserDefaults.standard.bool(forKey: keepTempoKey) }
+        set { UserDefaults.standard.set(newValue, forKey: keepTempoKey) }
+    }
+
     /// Gespeicherte Auswahl (Standard 440 Hz = Original)
     static var saved: Tuning {
         get { UserDefaults.standard.string(forKey: storageKey).flatMap(Tuning.init(rawValue:)) ?? standard }
@@ -54,10 +65,12 @@ final class PitchChain: @unchecked Sendable {
     let sound: HTSoundUnit
 
     private(set) var tuning = Tuning.standard
+    /// Stimmung wie ein Tonband (Tonhöhe und Tempo gemeinsam) statt mit Zeitdehnung
+    private(set) var natural = false
     private(set) var speed = 1.0
     private(set) var keepPitch = false
 
-    init(tuning: Tuning = .saved) {
+    init(tuning: Tuning = .saved, natural: Bool = false) {
         HTPitchShiftUnit.registerOnce()
         HTSoundUnit.registerOnce()
         effect = AVAudioUnitEffect(audioComponentDescription: HTPitchShiftUnit.componentDescription())
@@ -66,6 +79,9 @@ final class PitchChain: @unchecked Sendable {
         shifter = effect.auAudioUnit as! HTPitchShiftUnit
         sound = soundEffect.auAudioUnit as! HTSoundUnit
         varispeed.bypass = true
+        // Beste Umtast-Qualität (Mastering-Filter)
+        AudioUnitSetProperty(varispeed.audioUnit, kAudioUnitProperty_RenderQuality, kAudioUnitScope_Global, 0, [UInt32(kRenderQuality_Max)], 4)
+        self.natural = natural
         apply(tuning)
     }
 
@@ -75,17 +91,25 @@ final class PitchChain: @unchecked Sendable {
         applyPitch()
     }
 
+    func apply(natural: Bool) {
+        self.natural = natural
+        applyPitch()
+    }
+
+    /// Musikzeit je Sekunde: Tempo mal Stimmung, wenn sie natürlich ist
+    var rate: Double { speed * (natural ? tuning.ratio : 1) }
+
     /// Tempo 0,5…1,5 wie beim Plattenspieler; `keepPitch` gleicht die Tonhöhe wieder aus.
     func apply(speed: Double, keepPitch: Bool) {
         self.speed = speed
         self.keepPitch = keepPitch
-        varispeed.rate = Float(speed)
-        varispeed.bypass = speed == 1
         applyPitch()
     }
 
     private func applyPitch() {
-        let semitones = tuning.semitones - (keepPitch ? 12 * log2(speed) : 0)
+        varispeed.rate = Float(rate)
+        varispeed.bypass = rate == 1
+        let semitones = (natural ? 0 : tuning.semitones) - (keepPitch ? 12 * log2(speed) : 0)
         let original = abs(semitones) < 1e-6
         shifter.semitones = original ? 0 : Float(semitones)
         shifter.original = original

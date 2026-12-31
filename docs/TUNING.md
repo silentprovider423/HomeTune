@@ -1,10 +1,32 @@
 # Tuning (optional)
 
-By default HomeTune plays every file untouched (440 Hz, bit-exact). In *Settings → Tuning* you can choose another tuning: at 432 Hz every track is pitched down by 1200·log2(432/440) ≈ **−31.77 cents** (A4 = 432 Hz instead of 440 Hz) on the device, with the tempo unchanged. *528 Hz* means the conventional A4 = 444 Hz tuning (C5 = 528 Hz, +15.67 cents) – not A4 = 528 Hz. The choice only appears in *Settings → Tuning*; the player and album pages show the file format, like Apple's Lossless badge.
+By default HomeTune plays every file untouched (440 Hz, bit-exact). In *Settings → Tuning* you can choose another tuning: at 432 Hz every track is pitched down by 1200·log2(432/440) ≈ **−31.77 cents** (A4 = 432 Hz instead of 440 Hz) on the device. A recording that isn't tuned to 440 Hz shifts by the same ratio. *528 Hz* means the conventional A4 = 444 Hz tuning (C5 = 528 Hz, +15.67 cents) – not A4 = 528 Hz. The choice only appears in *Settings → Tuning*; the player and album pages show the file format, like Apple's Lossless badge.
 
 Switching works instantly, also in the middle of a song, without a click.
 
-## How good is the pitch shifting?
+## Natural or Keep Tempo
+
+| | Natural (default) | Keep Tempo |
+|---|---|---|
+| Method | resampling only, like a tape running slower | time-stretching + resampling |
+| Pitch | × 432/440 | × 432/440 |
+| Tempo | 1.82 % slower (4:00 lasts 4:04.4) | unchanged |
+| Artifacts | none, the sound is never taken apart | voices can sound slightly artificial |
+
+Position, duration and lyrics stay in the song's own time. Measurements of *Natural* through the app's audio chain (48 kHz, `Tests/NaturalTuningTests.swift`):
+
+| Tuning | Input | Output | Signal-to-noise |
+|---|---|---|---|
+| 432 Hz | 440 Hz | 432.0000 Hz | 141 dB |
+| 432 Hz | 1000 Hz | 981.8182 Hz | 134 dB |
+| 432 Hz | 10 kHz | 9818.182 Hz | 96 dB |
+| 432 Hz | 18 kHz | 17672.73 Hz | 86 dB |
+| 528 Hz (A4 = 444) | 440 Hz | 444.0000 Hz | 141 dB |
+| 432 Hz | 2.000 s tone burst | 2.037 s (expected 2.037 s) | – |
+
+Six real recordings, measured by comparing their spectra before and after: −31.76 to −31.77 cents, A4 = 432.00 Hz.
+
+## How good is Keep Tempo?
 
 The test suite renders sine tones through exactly the same audio chain as the app and measures them with an FFT (simulator, 48 kHz). For comparison the same measurement with Apple's `AVAudioUnitTimePitch` (overlap 32), which HomeTune 1.0 used:
 

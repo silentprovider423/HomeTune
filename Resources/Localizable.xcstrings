@@ -1239,16 +1239,6 @@
         }
       }
     },
-    "Das Tempo bleibt gleich. Die Umstellung wirkt sofort, auch mitten im Titel.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The tempo stays the same. The change takes effect immediately, even in the middle of a song."
-          }
-        }
-      }
-    },
     "Datei löschen": {
       "localizations": {
         "en": {
@@ -3451,12 +3441,18 @@
         }
       }
     },
-    "Musik ist meist auf A = 440 Hz gestimmt. HomeTune verschiebt die Tonhöhe direkt auf dem iPhone, das Tempo bleibt gleich. Bei 440 Hz läuft die Datei unverändert.": {
+    "Musik ist meist auf A = 440 Hz gestimmt, dann läuft die Datei unverändert. 432 Hz und 528 Hz klingen natürlich, wie ein Tonband, das minimal langsamer oder schneller läuft (−1,8 % oder +0,9 %). Mit „Tempo beibehalten“ bleibt das Tempo gleich, Stimmen können dabei etwas künstlich klingen.": {
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musik ist meist auf A = 440 Hz gestimmt, dann läuft die Datei unverändert. 432 Hz und 528 Hz klingen natürlich, wie ein Tonband, das minimal langsamer oder schneller läuft (−1,8 % oder +0,9 %). Mit „Tempo beibehalten“ bleibt das Tempo gleich, Stimmen können dabei etwas künstlich klingen."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Most music is tuned to A = 440 Hz. HomeTune shifts the pitch right on your iPhone; the tempo stays the same. At 440 Hz the file plays unchanged."
+            "value": "Most music is tuned to A = 440 Hz; the file then plays unchanged. 432 Hz and 528 Hz sound natural, like a tape running very slightly slower or faster (−1.8% or +0.9%). With “Keep Tempo” the tempo stays the same, but voices can sound a little artificial."
           }
         }
       }
@@ -4507,6 +4503,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Speed"
+          }
+        }
+      }
+    },
+    "Tempo beibehalten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep Tempo"
           }
         }
       }

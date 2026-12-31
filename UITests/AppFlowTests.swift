@@ -133,6 +133,11 @@ final class AppFlowTests: XCTestCase {
         XCTAssertFalse(t432.isSelected)
         t432.tap()
         XCTAssertTrue(t432.isSelected)
+        // Natürlich ist Standard, „Tempo beibehalten“ schaltet auf Zeitdehnung
+        let keep = app.switches["tuning.keepTempo"].firstMatch
+        XCTAssertTrue(keep.waitForExistence(timeout: 5))
+        XCTAssertEqual(keep.value as? String, "0", "Standard ist natürlich")
+        shot("10b-settings-natural")
         t440.tap()
         XCTAssertTrue(t440.isSelected)
         app.buttons[t("Fertig", "Done")].firstMatch.tap()

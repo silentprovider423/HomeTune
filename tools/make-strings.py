@@ -220,8 +220,6 @@ EN = {
     "HomeTune-Ordner": "HomeTune Folder",
     "Musik in der Dateien-App nach „Auf meinem iPhone › HomeTune“ verschieben – sie erscheint hier automatisch.":
         "Move music to “On My iPhone › HomeTune” in the Files app – it appears here automatically.",
-    "Musik ist meist auf A = 440 Hz gestimmt. HomeTune verschiebt die Tonhöhe direkt auf dem iPhone, das Tempo bleibt gleich. Bei 440 Hz läuft die Datei unverändert.":
-        "Most music is tuned to A = 440 Hz. HomeTune shifts the pitch right on your iPhone; the tempo stays the same. At 440 Hz the file plays unchanged.",
     "Nur Musik auf diesem iPhone. Einen Server kannst du später in den Einstellungen hinzufügen.":
         "Only music on this iPhone. You can add a server later in Settings.",
     "Nur aus der Mediathek entfernen": "Remove from Library Only",
@@ -317,6 +315,8 @@ EN = {
     "Sped up": "Sped Up",
     "Sprache": "Spoken Word",
     "Tempo": "Speed",
+    "Tempo beibehalten": "Keep Tempo",
+    "Musik ist meist auf A = 440 Hz gestimmt, dann läuft die Datei unverändert. 432 Hz und 528 Hz klingen natürlich, wie ein Tonband, das minimal langsamer oder schneller läuft (−1,8 % oder +0,9 %). Mit „Tempo beibehalten“ bleibt das Tempo gleich, Stimmen können dabei etwas künstlich klingen.": "Most music is tuned to A = 440 Hz; the file then plays unchanged. 432 Hz and 528 Hz sound natural, like a tape running very slightly slower or faster (−1.8% or +0.9%). With “Keep Tempo” the tempo stays the same, but voices can sound a little artificial.",
     "Tempo und Hall": "Speed and Reverb",
     "Text aus AutoEq, Equalizer APO oder Peace.": "Text from AutoEq, Equalizer APO or Peace.",
     "Text einfügen …": "Paste Text …",
@@ -404,7 +404,6 @@ EN.update({
     "Compilations": "Compilations",
     "Das Konto „%@“ wird von diesem Mac entfernt. Auf dem Server bleibt alles erhalten.": "The account “%@” will be removed from this Mac. Everything stays on the server.",
     "Das Passwort bleibt im Schlüsselbund dieses Macs. HomeTune spricht nur mit deinem Server.": "The password stays in this Mac’s keychain. HomeTune only talks to your server.",
-    "Das Tempo bleibt gleich. Die Umstellung wirkt sofort, auch mitten im Titel.": "The tempo stays the same. The change takes effect immediately, even in the middle of a song.",
     "Datei löschen": "Delete File",
     "Dateien werden nur verknüpft. Beim Entfernen bleiben sie, wo sie sind.": "Files are only linked. When removed, they stay where they are.",
     "Datenrate": "Bit Rate",

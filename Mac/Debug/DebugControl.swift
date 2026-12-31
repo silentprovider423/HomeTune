@@ -86,6 +86,10 @@ enum DebugControl {
             default: s = SoundSettings()
             }
             app.player.sound.settings = s
+        case "tuning":
+            // „tuning 432“ = natürlich, „tuning 432 tempo“ = Tempo beibehalten
+            app.player.keepsTempo = arg.hasSuffix("tempo")
+            app.player.tuning = Tuning(rawValue: String(arg.prefix(3))) ?? .standard
         case "song-sound": app.songSound = arg == "off" ? nil : app.player.currentSong
         case "save-queue": mac.newPlaylist = app.player.queue.songs
         case "listen":

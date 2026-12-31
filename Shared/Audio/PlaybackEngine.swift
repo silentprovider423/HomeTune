@@ -176,10 +176,15 @@ final class PlaybackEngine: @unchecked Sendable {
         get { chain.tuning }
         set { chain.apply(newValue) }
     }
-    /// Tonhöhe in Cent (0 bei 440 Hz/Original)
+    /// Stimmung wie ein Tonband statt mit Zeitdehnung
+    var naturalTuning: Bool {
+        get { chain.natural }
+        set { chain.apply(natural: newValue) }
+    }
+    /// Tonhöhe der Zeitdehnung in Cent (0 = sie ruht)
     var pitchCents: Double { chain.shifter.original ? 0 : Double(chain.shifter.semitones) * 100 }
     /// Tempo (1 = wie aufgenommen)
-    var tempoRate: Double { chain.speed }
+    var tempoRate: Double { chain.rate }
 
     /// Lautstärke der App 0…1
     var volume: Float = 1 {

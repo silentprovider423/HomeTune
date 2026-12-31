@@ -30,7 +30,7 @@ HomeTune is an independent iPhone and Mac client for self-hosted Navidrome (or a
 
 ## HomeTune for Mac
 
-A native macOS app (SwiftUI, macOS 15 or newer, version 1.2.0) that looks and works like the Music app on the Mac – same server, same engine and tuning as on the iPhone.
+A native macOS app (SwiftUI, macOS 15 or newer, version 1.3.0) that looks and works like the Music app on the Mac – same server, same engine and tuning as on the iPhone.
 
 <p align="center">
   <img src="docs/screenshots/mac-1-albums.png" width="780" alt="Mac: albums grid with the player in the toolbar">
@@ -68,8 +68,8 @@ A native macOS app (SwiftUI, macOS 15 or newer, version 1.2.0) that looks and wo
 **Playback**
 - Original files (`stream?format=raw`), so FLAC and ALAC stay lossless; formats iOS can't read are fetched as FLAC from the server
 - **Streaming buffer**: playback starts as soon as a few seconds are there (not after the whole file); the rest keeps downloading at full speed, ~10 s of decoded audio are always queued ahead, a dropped connection resumes with an HTTP range request, and if the network really is too slow the player pauses cleanly ("buffering") instead of stuttering. The next song is fetched once the current one is complete
-- Files play untouched by default (bit-exact). Optional in *Settings → Tuning*: pitch-shift on the device to A = 432 Hz or A = 444 Hz ("528 Hz") with the tempo unchanged, switchable mid-song without a click – details and measurements in [docs/TUNING.md](docs/TUNING.md)
-- `AVAudioEngine` → own Audio Unit with [signalsmith-stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch) (time-stretch, tempo-preserving) + band-limited resampling (exact pitch ratio, tempo exactly 100 %) → look-ahead peak limiter; ≈ 0.12 s fixed latency
+- Files play untouched by default (bit-exact). Optional in *Settings → Tuning*: A = 432 Hz or A = 444 Hz ("528 Hz"), done on the device and switchable mid-song without a click. **Natural** (default): like a tape running 1.8 % slower, nothing is taken apart, so voices stay completely natural; or **Keep Tempo**: time-stretching with the tempo unchanged – details and measurements in [docs/TUNING.md](docs/TUNING.md)
+- Natural tuning is a single high-quality resampling step (440 → 432.0000 Hz, 141 dB signal-to-noise). *Keep Tempo*: `AVAudioEngine` → own Audio Unit with [signalsmith-stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch) (time-stretch, tempo-preserving) + band-limited resampling (exact pitch ratio, tempo exactly 100 %) → look-ahead peak limiter; ≈ 0.12 s fixed latency
 - **Gapless**: the next song is preloaded and scheduled sample-exactly behind the current one
 - **Equalizer** (off by default): 10 bands with presets, or up to 24 parametric filters; imports AutoEq, Equalizer APO and Peace profiles
 - **Same volume for all songs**: loudness from ReplayGain tags or measured on the device (EBU R128), albums keep their balance
@@ -231,7 +231,7 @@ All apps: [github.com/silentprovider423](https://github.com/silentprovider423)
 
 ## Deutsch
 
-**HomeTune** ist eine eigene iPhone-Musik-App für deinen selbst betriebenen Navidrome-Server. Sie sieht aus und bedient sich wie die Mediathek von Apples Musik-App unter iOS 26 – verlustfrei (FLAC bis 24/96), lückenlos, offline und mit mitlaufenden Songtexten. Die Dateien laufen standardmäßig unverändert; wer möchte, kann in den Einstellungen eine andere Stimmung wählen (432 Hz oder 528 Hz, Tempo bleibt gleich). Die Oberfläche gibt es auf Deutsch und Englisch, je nach Sprache des iPhones. Funktionen, Voraussetzungen und Installation stehen oben.
+**HomeTune** ist eine eigene iPhone-Musik-App für deinen selbst betriebenen Navidrome-Server. Sie sieht aus und bedient sich wie die Mediathek von Apples Musik-App unter iOS 26 – verlustfrei (FLAC bis 24/96), lückenlos, offline und mit mitlaufenden Songtexten. Die Dateien laufen standardmäßig unverändert; wer möchte, kann in den Einstellungen eine andere Stimmung wählen (432 Hz oder 528 Hz, natürlich wie ein Tonband oder mit gleichem Tempo). Die Oberfläche gibt es auf Deutsch und Englisch, je nach Sprache des iPhones. Funktionen, Voraussetzungen und Installation stehen oben.
 
 **Mac:** Seit 1.2.0 gibt es HomeTune auch als Mac-App (ab macOS 15). Sie sieht aus wie die Musik-App auf dem Mac: Player in der Symbolleiste, Seitenleiste mit Suche, Titeltabelle mit Spalten und Sortierung, „Nächster Titel“ und Liedtext rechts, Menüleiste mit den bekannten Kürzeln, MiniPlayer und Vollbild-Player. Die Stimmung (440 Hz Original, 432 Hz, 528 Hz) steht in den Einstellungen unter *Wiedergabe*. Musik „Auf diesem Mac“ wird nur verknüpft, nie kopiert oder gelöscht; der eigene Ordner ist `~/Music/HomeTune`.
 

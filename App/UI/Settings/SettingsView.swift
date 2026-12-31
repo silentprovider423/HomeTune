@@ -87,8 +87,12 @@ struct SettingsView: View {
                         .accessibilityAddTraits(app.player.tuning == t ? .isSelected : [])
                         .accessibilityIdentifier("tuning.\(t.rawValue)")
                     }
+                    if !app.player.tuning.isOriginal {
+                        @Bindable var player = app.player
+                        Toggle("Tempo beibehalten", isOn: $player.keepsTempo).accessibilityIdentifier("tuning.keepTempo")
+                    }
                 } header: { Text("Stimmung") } footer: {
-                    Text("Musik ist meist auf A = 440 Hz gestimmt. HomeTune verschiebt die Tonhöhe direkt auf dem iPhone, das Tempo bleibt gleich. Bei 440 Hz läuft die Datei unverändert.")
+                    Text("Musik ist meist auf A = 440 Hz gestimmt, dann läuft die Datei unverändert. 432 Hz und 528 Hz klingen natürlich, wie ein Tonband, das minimal langsamer oder schneller läuft (−1,8 % oder +0,9 %). Mit „Tempo beibehalten“ bleibt das Tempo gleich, Stimmen können dabei etwas künstlich klingen.")
                 }
                 Section {
                     NavigationLink {

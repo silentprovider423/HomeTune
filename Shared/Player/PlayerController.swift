@@ -21,6 +21,15 @@ final class PlayerController {
         didSet {
             Tuning.saved = tuning
             engine.tuning = tuning
+            updateNowPlaying()
+        }
+    }
+    /// Andere Stimmung mit Zeitdehnung (Tempo gleich) statt natürlich wie ein Tonband
+    var keepsTempo: Bool = Tuning.keepsTempo {
+        didSet {
+            Tuning.keepsTempo = keepsTempo
+            engine.naturalTuning = !keepsTempo
+            updateNowPlaying()
         }
     }
     @ObservationIgnored private var tokenCounter = 0
@@ -66,6 +75,7 @@ final class PlayerController {
 
     init(sound: SoundStore = SoundStore()) {
         self.sound = sound
+        engine.naturalTuning = !keepsTempo
         engine.tuning = tuning
         engine.onTrackStarted = { [weak self] token in self?.engineAdvanced(to: token) }
         engine.onQueueEnded = { [weak self] token in self?.engineEnded(token) }
