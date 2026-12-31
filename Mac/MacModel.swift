@@ -179,9 +179,6 @@ final class MacModel {
     var queueTab: Int {
         didSet { d.set(queueTab, forKey: "mac.queueTab") }
     }
-    var autoplay: Bool {
-        didSet { d.set(autoplay, forKey: "mac.autoplay") }
-    }
 
     var search = ""
     var searchFocused = false
@@ -243,7 +240,6 @@ final class MacModel {
         }
         inspector = InspectorPanel(rawValue: d.string(forKey: "mac.inspector") ?? "")
         queueTab = d.integer(forKey: "mac.queueTab")
-        autoplay = d.bool(forKey: "mac.autoplay")
         showStatusBar = d.bool(forKey: "mac.statusBar")
         if let raw = d.stringArray(forKey: "mac.sections") {
             visibleSections = Set(raw.compactMap(MacSection.init(rawValue:)))

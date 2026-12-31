@@ -171,6 +171,16 @@ struct PlayQueue: Codable, Sendable {
     /// Einzelnen Eintrag aus dem Verlauf nehmen (Mac: „Aus Verlauf entfernen“)
     mutating func removeHistory(id: UUID) { history.removeAll { $0.id == id } }
 
+    /// Automatisch weiterspielen: ähnliche Titel ans Ende der Quelle hängen
+    mutating func continueWith(_ songs: [Song], name: String?) {
+        if source.isEmpty { sourceName = name }
+        source += songs.map { Entry(song: $0, origin: .source) }
+        sourceAll += songs
+    }
+
+    /// Alle Titel der Warteliste in Abspielreihenfolge (für „Als Playlist sichern“)
+    var songs: [Song] { ((current.map { [$0] } ?? []) + upNext + source).map(\.song) }
+
     /// Titel an einer Stelle von „Als Nächstes“ einreihen (Mac: Ablegen in der Warteliste)
     mutating func insertUpNext(_ songs: [Song], at index: Int) {
         let entries = songs.map { Entry(song: $0, origin: .user) }

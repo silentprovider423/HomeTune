@@ -1,7 +1,7 @@
 import SwiftUI
 import AppKit
 
-/// Einstellungen (⌘,): Tabs Allgemein · Konten · Wiedergabe · Downloads · Erweitert.
+/// Einstellungen (⌘,): Tabs Allgemein · Konten · Wiedergabe · Klang · Downloads · Erweitert.
 /// Raster wie bei Apple: Beschriftungen rechtsbündig in einer 156 pt breiten Spalte.
 struct MacSettingsView: View {
     /// Zuletzt gewählter Tab (wird gemerkt)
@@ -11,6 +11,7 @@ struct MacSettingsView: View {
             GeneralSettings().tabItem { Label("Allgemein", systemImage: "gearshape") }.tag(0)
             AccountsSettings().tabItem { Label("Konten", systemImage: "person.crop.circle") }.tag(1)
             PlaybackSettings().tabItem { Label("settings.playback", systemImage: "play.circle") }.tag(2)
+            SoundSettingsTab().tabItem { Label("Klang", systemImage: "slider.vertical.3") }.tag(5)
             DownloadSettings().tabItem { Label("Downloads", systemImage: "arrow.down.circle") }.tag(3)
             AdvancedSettings().tabItem { Label("Erweitert", systemImage: "gearshape.2") }.tag(4)
         }
@@ -294,6 +295,38 @@ private struct PlaybackSettings: View {
     }
 }
 
+// MARK: Klang
+
+private struct SoundSettingsTab: View {
+    @AppEnv private var app
+    var body: some View {
+        SoundView(player: app.player).frame(height: 640)
+    }
+}
+
+/// Blatt „Klang dieses Titels“ (Kontextmenü)
+struct SongSoundSheet: View {
+    @AppEnv private var app
+    let song: Song
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                CoverArt(id: song.coverArt, size: 40)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(song.title).font(.headline).lineLimit(1)
+                    Text(song.artist ?? "").font(.callout).foregroundStyle(.secondary).lineLimit(1)
+                }
+                Spacer()
+                Button("Fertig") { app.songSound = nil }.keyboardShortcut(.defaultAction)
+            }
+            .padding(16)
+            Divider()
+            SongSoundView(player: app.player, song: song)
+        }
+        .frame(width: 460, height: 520)
+    }
+}
+
 // MARK: Downloads
 
 private struct DownloadSettings: View {
@@ -361,7 +394,7 @@ private struct AdvancedSettings: View {
             SettingsRow("Version:") {
                 Text(verbatim: "\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "") (\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""))")
                     .foregroundStyle(.secondary)
-                Hint("HomeTune ist freie Software (GPLv3). Tonhöhe: signalsmith-stretch (MIT).")
+                Hint("HomeTune ist freie Software (GPLv3). Tonhöhe: signalsmith-stretch (MIT). Equalizer, Hall und AutoMix nach apple-music-rust (MIT/Apache-2.0).")
             }
         }
     }

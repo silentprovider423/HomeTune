@@ -43,38 +43,70 @@ enum Tuning: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
-/// Signalkette Player → Stimmung (signalsmith-stretch + Begrenzer, siehe HTPitchShiftUnit) → Mixer.
+/// Signalkette Player → Tempo → Stimmung (signalsmith-stretch + Begrenzer, siehe HTPitchShiftUnit) → Klang (Equalizer,
+/// Hall, Begrenzer, siehe HTSoundUnit) → Mixer. Was nicht eingeschaltet ist, reicht die Samples unverändert durch.
 /// Wird von der Live-Wiedergabe und vom Offline-Messtest identisch benutzt.
 final class PitchChain: @unchecked Sendable {
+    let varispeed = AVAudioUnitVarispeed()
     let effect: AVAudioUnitEffect
     let shifter: HTPitchShiftUnit
+    let soundEffect: AVAudioUnitEffect
+    let sound: HTSoundUnit
+
+    private(set) var tuning = Tuning.standard
+    private(set) var speed = 1.0
+    private(set) var keepPitch = false
 
     init(tuning: Tuning = .saved) {
         HTPitchShiftUnit.registerOnce()
+        HTSoundUnit.registerOnce()
         effect = AVAudioUnitEffect(audioComponentDescription: HTPitchShiftUnit.componentDescription())
+        soundEffect = AVAudioUnitEffect(audioComponentDescription: HTSoundUnit.componentDescription())
         // Die Registrierung im Prozess liefert immer unsere Klasse
         shifter = effect.auAudioUnit as! HTPitchShiftUnit
+        sound = soundEffect.auAudioUnit as! HTSoundUnit
+        varispeed.bypass = true
         apply(tuning)
     }
 
     /// Wirkt sofort, auch mitten im Titel (Überblendung bzw. spektraler Übergang im Audio-Thread).
     func apply(_ tuning: Tuning) {
-        shifter.semitones = Float(tuning.semitones)
-        shifter.original = tuning.isOriginal
+        self.tuning = tuning
+        applyPitch()
     }
 
-    var tuning: Tuning {
-        if shifter.original { return .hz440 }
-        return Tuning.allCases.first { !$0.isOriginal && abs(Float($0.semitones) - shifter.semitones) < 1e-4 } ?? .standard
+    /// Tempo 0,5…1,5 wie beim Plattenspieler; `keepPitch` gleicht die Tonhöhe wieder aus.
+    func apply(speed: Double, keepPitch: Bool) {
+        self.speed = speed
+        self.keepPitch = keepPitch
+        varispeed.rate = Float(speed)
+        varispeed.bypass = speed == 1
+        applyPitch()
     }
 
+    private func applyPitch() {
+        let semitones = tuning.semitones - (keepPitch ? 12 * log2(speed) : 0)
+        let original = abs(semitones) < 1e-6
+        shifter.semitones = original ? 0 : Float(semitones)
+        shifter.original = original
+    }
+
+    func apply(_ curve: EqCurve, reverb: Double, limit: Bool) {
+        sound.setPoints(curve.points, count: curve.points.count, gain: curve.gain)
+        sound.reverb = Float(reverb)
+        sound.limit = limit
+    }
+
+    /// Apples Varispeed verschiebt um so viele Frames, auch wenn es nur durchreicht (gemessen; die Samples bleiben gleich)
+    static let varispeedFrames = 47
     /// Feste Verzögerung der Kette (≈ 0,12 s, gleich in allen Stimmungen)
-    var latencyFrames: Int { shifter.latencyFrames }
+    var latencyFrames: Int { shifter.latencyFrames + Self.varispeedFrames }
 
     func attach(to engine: AVAudioEngine, player: AVAudioPlayerNode, format: AVAudioFormat) {
-        engine.attach(player)
-        engine.attach(effect)
-        engine.connect(player, to: effect, format: format)
-        engine.connect(effect, to: engine.mainMixerNode, format: format)
+        for n in [player, varispeed, effect, soundEffect] { engine.attach(n) }
+        engine.connect(player, to: varispeed, format: format)
+        engine.connect(varispeed, to: effect, format: format)
+        engine.connect(effect, to: soundEffect, format: format)
+        engine.connect(soundEffect, to: engine.mainMixerNode, format: format)
     }
 }

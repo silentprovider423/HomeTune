@@ -43,9 +43,8 @@ struct RootView: View {
             NowPlayingView()
                 .navigationTransition(.zoom(sourceID: "miniArtwork", in: playerNS))
         }
-        .sheet(isPresented: Binding(get: { app.addToPlaylist != nil }, set: { if !$0 { app.addToPlaylist = nil } })) {
-            AddToPlaylistSheet(songs: app.addToPlaylist ?? [])
-        }
+        // Über dem Vollbild-Player zeigt NowPlayingView diese Blätter selbst
+        .modifier(SongSheets(active: !app.showNowPlaying))
         .sheet(isPresented: $app.showSettings) {
             SettingsView()
         }
@@ -60,6 +59,28 @@ struct RootView: View {
         } message: {
             Text("Die Datei liegt im HomeTune-Ordner. Soll sie auch dort gelöscht werden?")
         }
+    }
+}
+
+/// Blätter zu einem Titel: „Zur Playlist hinzufügen“, „Klang dieses Titels“
+struct SongSheets: ViewModifier {
+    @Environment(AppModel.self) private var app
+    let active: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(isPresented: Binding(get: { active && app.addToPlaylist != nil }, set: { if !$0 && active { app.addToPlaylist = nil } })) {
+                AddToPlaylistSheet(songs: app.addToPlaylist ?? [])
+            }
+            .sheet(item: Binding(get: { active ? app.songSound : nil }, set: { if active { app.songSound = $0 } })) { song in
+                NavigationStack {
+                    SongSoundView(player: app.player, song: song)
+                        .navigationTitle(song.title)
+                        .navigationBarTitleDisplayMode(.inline)
+                        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { app.songSound = nil } } }
+                }
+                .tint(.accent)
+            }
     }
 }
 

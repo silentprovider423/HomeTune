@@ -33,6 +33,14 @@ struct QueuePanel: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
                 .accessibilityIdentifier("queue.tabs")
+                if mac.queueTab == 0 {
+                    Button { mac.newPlaylist = app.player.queue.songs } label: { Image(systemName: "text.badge.plus") }
+                        .buttonStyle(.borderless)
+                        .disabled(app.player.queue.isEmpty)
+                        .help(Text("Warteliste als Playlist sichern"))
+                        .accessibilityLabel(Text("Warteliste als Playlist sichern"))
+                        .accessibilityIdentifier("queue.save")
+                }
                 Button("Löschen") {
                     if mac.queueTab == 0 { app.player.clearUpcoming() } else { app.player.clearHistory() }
                 }
@@ -51,18 +59,17 @@ struct QueuePanel: View {
         let p = app.player
         let q = p.queue
         return List(selection: $selection) {
-            Toggle(isOn: Binding(get: { mac.autoplay }, set: { mac.autoplay = $0 })) {
+            Toggle(isOn: Binding(get: { p.sound.settings.autoplay }, set: { p.sound.settings.autoplay = $0 })) {
                 Label {
                     VStack(alignment: .leading, spacing: 1) {
                         Text("Automatisch wiedergeben")
-                        Text(mac.autoplay ? "Automatische Wiedergabe ist aktiviert" : "Automatische Wiedergabe ist deaktiviert")
+                        Text(p.sound.settings.autoplay ? "Automatische Wiedergabe ist aktiviert" : "Automatische Wiedergabe ist deaktiviert")
                             .font(.caption).foregroundStyle(.secondary)
                     }
-                } icon: { Image(systemName: "infinity").foregroundStyle(mac.autoplay ? AnyShapeStyle(.accent) : AnyShapeStyle(.secondary)) }
+                } icon: { Image(systemName: "infinity").foregroundStyle(p.sound.settings.autoplay ? AnyShapeStyle(.accent) : AnyShapeStyle(.secondary)) }
             }
             .toggleStyle(.switch).controlSize(.mini)
             .selectionDisabled()
-            .disabled(app.client == nil)
             .accessibilityIdentifier("queue.autoplay")
 
             if p.repeatMode != .off {

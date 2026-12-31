@@ -9,8 +9,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "1.2.0"
-    CURRENT_PROJECT_VERSION: "5"
+    MARKETING_VERSION: "1.3.0"
+    CURRENT_PROJECT_VERSION: "6"
     DEVELOPMENT_TEAM: ""
     CODE_SIGN_STYLE: Automatic
     SWIFT_EMIT_LOC_STRINGS: YES
@@ -23,10 +23,19 @@ targets:
       - path: App
       # Gemeinsamer Kern (iPhone + Mac)
       - path: Shared
-        excludes: ["Audio/PitchShift/*.mm"]
+        excludes: ["Audio/PitchShift/*.mm", "Audio/Sound/*.mm", "Audio/Sound/*.cpp"]
       # Tonhöhe (signalsmith-stretch, C++): auch im Debug-Build optimiert, sonst reicht die Rechenzeit nicht
       - path: Shared/Audio/PitchShift/HTPitchShiftUnit.mm
         compilerFlags: ["-O3", "-DNDEBUG", "-DSIGNALSMITH_USE_ACCELERATE=1"]
+      # Klang (Equalizer, Hall, Begrenzer, Übergänge, Mac-Direktausgabe): ebenfalls immer optimiert
+      - path: Shared/Audio/Sound/HTSoundUnit.mm
+        compilerFlags: ["-O3", "-DNDEBUG"]
+      - path: Shared/Audio/Sound/HTAutoMix.mm
+        compilerFlags: ["-O3", "-DNDEBUG"]
+      - path: Shared/Audio/Sound/AutoMix.cpp
+        compilerFlags: ["-O3", "-DNDEBUG"]
+      - path: Shared/Audio/Sound/HTExclusiveOutput.mm
+        compilerFlags: ["-O3", "-DNDEBUG"]
       - path: Resources
         buildPhase: resources
       # Fremdbibliotheken (nur Header + Lizenzen), siehe Vendor/README.md
@@ -111,9 +120,18 @@ targets:
       - path: Mac
         excludes: ["Info.plist"]
       - path: Shared
-        excludes: ["Audio/PitchShift/*.mm"]
+        excludes: ["Audio/PitchShift/*.mm", "Audio/Sound/*.mm", "Audio/Sound/*.cpp"]
       - path: Shared/Audio/PitchShift/HTPitchShiftUnit.mm
         compilerFlags: ["-O3", "-DNDEBUG", "-DSIGNALSMITH_USE_ACCELERATE=1"]
+      # Klang (Equalizer, Hall, Begrenzer, Übergänge, Mac-Direktausgabe): ebenfalls immer optimiert
+      - path: Shared/Audio/Sound/HTSoundUnit.mm
+        compilerFlags: ["-O3", "-DNDEBUG"]
+      - path: Shared/Audio/Sound/HTAutoMix.mm
+        compilerFlags: ["-O3", "-DNDEBUG"]
+      - path: Shared/Audio/Sound/AutoMix.cpp
+        compilerFlags: ["-O3", "-DNDEBUG"]
+      - path: Shared/Audio/Sound/HTExclusiveOutput.mm
+        compilerFlags: ["-O3", "-DNDEBUG"]
       - path: Resources/Localizable.xcstrings
       - path: Vendor
         buildPhase: none
@@ -186,9 +204,18 @@ targets:
         type: folder
         buildPhase: resources
       - path: Shared
-        excludes: ["Audio/PitchShift/*.mm"]
+        excludes: ["Player/SoundView.swift", "Audio/PitchShift/*.mm", "Audio/Sound/*.mm", "Audio/Sound/*.cpp"]
       - path: Shared/Audio/PitchShift/HTPitchShiftUnit.mm
         compilerFlags: ["-O3", "-DNDEBUG", "-DSIGNALSMITH_USE_ACCELERATE=1"]
+      # Klang (Equalizer, Hall, Begrenzer, Übergänge, Mac-Direktausgabe): ebenfalls immer optimiert
+      - path: Shared/Audio/Sound/HTSoundUnit.mm
+        compilerFlags: ["-O3", "-DNDEBUG"]
+      - path: Shared/Audio/Sound/HTAutoMix.mm
+        compilerFlags: ["-O3", "-DNDEBUG"]
+      - path: Shared/Audio/Sound/AutoMix.cpp
+        compilerFlags: ["-O3", "-DNDEBUG"]
+      - path: Shared/Audio/Sound/HTExclusiveOutput.mm
+        compilerFlags: ["-O3", "-DNDEBUG"]
     dependencies:
       - sdk: Accelerate.framework
     settings:

@@ -23,6 +23,7 @@ struct SongMenu: View {
             Button(fav ? LocalizedStringKey("„Favorit“ widerrufen") : LocalizedStringKey("Als Favoriten markieren"), systemImage: fav ? "star.slash" : "star") {
                 app.toggleFavorite(song)
             }
+            Button("Klang dieses Titels …", systemImage: "slider.horizontal.3") { app.songSound = song }
             if song.isLocal {
                 // Musik auf diesem iPhone: nichts zu laden; Entfernen löscht nie die Originaldatei
             } else if app.downloads.isDownloaded(song.id) {

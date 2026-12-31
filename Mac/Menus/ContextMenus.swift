@@ -55,6 +55,7 @@ struct SongContextMenu: View {
             }
         }
         Divider()
+        if let one { Button("Klang dieses Titels …") { app.songSound = one } }
         Button("Informationen") { mac.showInfo(songs) }
         Divider()
         if let one {

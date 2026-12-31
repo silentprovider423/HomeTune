@@ -6,6 +6,7 @@ struct QueueView: View {
     @Environment(AppModel.self) private var app
     @State private var showHistory = false
     @State private var confirmClear = false
+    @State private var saving = false
 
     var body: some View {
         let p = app.player
@@ -51,6 +52,7 @@ struct QueueView: View {
             .scrollContentBackground(.hidden)
             .accessibilityIdentifier("queue.list")
         }
+        .sheet(isPresented: $saving) { PlaylistEditor(playlist: nil, initialSongs: q.songs) }
         .confirmationDialog("Warteliste leeren?", isPresented: $confirmClear, titleVisibility: .visible) {
             Button("Warteliste leeren", role: .destructive) { p.clearUpcoming() }
         }
@@ -63,7 +65,15 @@ struct QueueView: View {
             toggle(icon: p.repeatMode == .one ? "repeat.1" : "repeat", on: p.repeatMode != .off, label: "Wiederholen") { p.cycleRepeat() }
                 .accessibilityIdentifier("queue.repeat")
             toggle(icon: "clock.arrow.circlepath", on: showHistory, label: "Verlauf") { withAnimation { showHistory.toggle() } }
+            let auto = p.sound.settings.autoplay
+            toggle(icon: "infinity", on: auto, label: "Ähnliche Titel weiterspielen") { p.sound.settings.autoplay = !auto }
+                .accessibilityIdentifier("queue.autoplay")
             Spacer()
+            Button { saving = true } label: { Image(systemName: "text.badge.plus") }
+                .font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.8))
+                .disabled(p.queue.isEmpty)
+                .accessibilityLabel(Text("Warteliste als Playlist sichern"))
+                .accessibilityIdentifier("queue.save")
             Button("Leeren") { confirmClear = true }
                 .font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.8))
                 .disabled(p.queue.upNext.isEmpty && p.queue.source.isEmpty)

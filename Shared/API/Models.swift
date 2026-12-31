@@ -31,7 +31,13 @@ struct Song: Codable, Hashable, Identifiable, Sendable {
     var displayComposer: String?
     var contributors: [Contributor]?
     var path: String?
+    var replayGain: ReplayGain?
 
+    /// Lautstärke-Angaben aus den Tags (OpenSubsonic); 0 = keine Angabe
+    struct ReplayGain: Codable, Hashable, Sendable {
+        var trackGain: Double?
+        var trackPeak: Double?
+    }
     struct Contributor: Codable, Hashable, Sendable {
         var role: String?
         var artist: ArtistRef?

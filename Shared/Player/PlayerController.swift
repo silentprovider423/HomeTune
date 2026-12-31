@@ -5,15 +5,17 @@ import SwiftUI
 /// Verbindet Warteliste, Engine (Stimmung 432/440/528 Hz), Cache/Downloads und das System (Sperrbildschirm, Fernbedienung, AirPlay).
 @MainActor @Observable
 final class PlayerController {
-    private(set) var queue = PlayQueue()
+    var queue = PlayQueue()
     private(set) var isPlaying = false
     private(set) var isLoading = false
     private(set) var position: Double = 0
     private(set) var duration: Double = 0
-    private(set) var lastError: String?
+    var lastError: String?
 
     @ObservationIgnored weak var app: AppModel?
     @ObservationIgnored let engine = PlaybackEngine()
+    /// Klang: Equalizer, Effekte, Übergänge … (Einstellungen → Klang)
+    @ObservationIgnored let sound: SoundStore
     /// Stimmung (Einstellungen → Stimmung): gespeichert und sofort wirksam, auch mitten im Titel
     var tuning: Tuning = .saved {
         didSet {
@@ -22,8 +24,27 @@ final class PlayerController {
         }
     }
     @ObservationIgnored private var tokenCounter = 0
-    @ObservationIgnored private var currentToken = -1
+    @ObservationIgnored private(set) var currentToken = -1
     @ObservationIgnored private var preloaded: [Int: UUID] = [:]
+    /// Wofür der Folgetitel schon vorgemerkt ist (laufende Marke, Eintrag)
+    @ObservationIgnored private var preloadedFor: (token: Int, entry: UUID)?
+    /// Lautstärke-Faktor je Marke (laufender und nächster Titel)
+    @ObservationIgnored var gains: [Int: Float] = [:]
+    /// Angeglichene Lautstärke des laufenden Titels – Alben behalten sie von Titel zu Titel
+    @ObservationIgnored var levels: [Int: Float] = [:]
+    @ObservationIgnored var plannedLeave: Double?
+    @ObservationIgnored var lastMixStyle = -1
+    @ObservationIgnored var autoplayTask: Task<Void, Never>?
+    @ObservationIgnored var replanTask: Task<Void, Never>?
+    @ObservationIgnored var reloadTask: Task<Void, Never>?
+    /// Übergang zum nächsten Titel steht (für Anzeige und Tests)
+    var plannedMix: HTMixPlan?
+    #if os(macOS)
+    /// Was bei direkter Ausgabe an der Soundkarte ankommt (nil = normale Ausgabe)
+    var directOutput: PlaybackEngine.Output?
+    /// Im Ausgabe-Menü gewähltes Gerät (nil = Systemausgabe)
+    @ObservationIgnored var outputDevice: AudioObjectID? { didSet { syncDirectOutput() } }
+    #endif
     @ObservationIgnored private var preloadTask: Task<Void, Never>?
     @ObservationIgnored private var loadTask: Task<Void, Never>?
     @ObservationIgnored private var ticker: Task<Void, Never>?
@@ -35,7 +56,7 @@ final class PlayerController {
     @ObservationIgnored private var artworkFor: String?
     @ObservationIgnored private var nowPlayingArtwork: MPMediaItemArtwork?
     /// Datei des laufenden Titels (evtl. noch im Laden) – der Folgetitel wird erst danach geholt
-    @ObservationIgnored private var currentSource: TrackSource?
+    @ObservationIgnored private(set) var currentSource: TrackSource?
     @ObservationIgnored private var preloadedSources: [Int: TrackSource] = [:]
 
     var currentSong: Song? { queue.current?.song }
@@ -43,7 +64,8 @@ final class PlayerController {
     var repeatMode: PlayQueue.RepeatMode { queue.repeatMode }
     var shuffle: Bool { queue.shuffle }
 
-    init() {
+    init(sound: SoundStore = SoundStore()) {
+        self.sound = sound
         engine.tuning = tuning
         engine.onTrackStarted = { [weak self] token in self?.engineAdvanced(to: token) }
         engine.onQueueEnded = { [weak self] token in self?.engineEnded(token) }
@@ -53,8 +75,11 @@ final class PlayerController {
             self.isLoading = waiting
         }
         setupRemoteCommands()
+        sound.onChange = { [weak self] old, new in self?.soundChanged(from: old, to: new) }
+        applySound()
         #if os(macOS)
-        engine.engine.mainMixerNode.outputVolume = volume
+        engine.volume = volume
+        setupDirectOutput()
         #else
         NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] n in
             let type = (n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt).flatMap(AVAudioSession.InterruptionType.init)
@@ -74,7 +99,7 @@ final class PlayerController {
         #endif
     }
 
-    private var client: SubsonicClient? { app?.client }
+    var client: SubsonicClient? { app?.client }
 
     // MARK: Audio-Sitzung
 
@@ -101,7 +126,7 @@ final class PlayerController {
             // Nur zuweisen, wenn wirklich begrenzt werden muss – sonst ruft @Observable didSet endlos erneut auf
             let clamped = min(1, max(0, volume))
             if clamped != volume { volume = clamped; return }
-            engine.engine.mainMixerNode.outputVolume = volume
+            engine.volume = volume
             UserDefaults.standard.set(volume, forKey: "volume")
         }
     }
@@ -190,6 +215,8 @@ final class PlayerController {
         position = t
         if engine.currentToken == currentToken && currentToken >= 0 {
             engine.seek(to: t)
+            // Hinter den geplanten Übergang gesprungen: einen kürzeren suchen
+            if let leave = plannedLeave, t > leave { schedulePreload(force: true) }
         } else if queue.current != nil {
             startCurrent(autoplay: isPlaying, at: t)
         }
@@ -280,10 +307,15 @@ final class PlayerController {
         currentToken = token
         preloaded.removeAll()
         preloadedSources.removeAll()
+        preloadedFor = nil
+        plannedLeave = nil
+        plannedMix = nil
         preloadTask?.cancel()
         loadTask?.cancel()
         currentSource = nil
         isLoading = true
+        let rule = sound.settings.rule(for: entry.song.id)
+        let seconds = seconds > 0 ? seconds : rule.start ?? 0
         position = seconds
         duration = entry.song.durationSeconds
         if autoplay { isPlaying = true }
@@ -296,7 +328,10 @@ final class PlayerController {
                 let src = try await source(for: entry.song)
                 guard token == currentToken, !Task.isCancelled else { return }
                 currentSource = src
-                engine.load(source: src, token: token, at: seconds, autoplay: autoplay, durationHint: entry.song.durationSeconds)
+                let item = await item(for: entry.song, source: src, token: token, after: nil)
+                guard token == currentToken, !Task.isCancelled else { return }
+                applySound()
+                engine.load(item, at: seconds, autoplay: autoplay, durationHint: entry.song.durationSeconds)
                 // Ladeanzeige bleibt, bis die Engine genug gepuffert hat (onBuffering)
                 if !autoplay || src.isComplete { isLoading = false }
                 isPlaying = autoplay
@@ -321,18 +356,29 @@ final class PlayerController {
     }
 
     /// Nach jeder Änderung an der Warteliste: Folgetitel neu vorladen und speichern.
-    private func queueChanged() {
+    func queueChanged() {
         schedulePreload()
         saveQueue()
+        continueIfNeeded()
     }
 
-    private func schedulePreload() {
-        preloadTask?.cancel()
+    /// `force`: auch wenn derselbe Folgetitel schon vorgemerkt ist (Klang-Einstellungen geändert)
+    func schedulePreload(force: Bool = false) {
         syncLocalAccess(next: queue.peekNext()?.song)
         guard currentToken >= 0, let next = queue.peekNext() else {
+            preloadTask?.cancel()
+            preloadedFor = nil
+            plannedLeave = nil
+            plannedMix = nil
             engine.setNext(url: nil, token: -1)
             return
         }
+        if !force, let p = preloadedFor, p == (currentToken, next.id), next.id != queue.current?.id { return }
+        preloadTask?.cancel()
+        preloadedFor = (currentToken, next.id)
+        plannedLeave = nil
+        plannedMix = nil
+        let playing = currentToken
         let current = currentSource
         let keep = Set([queue.current?.song.id, next.song.id].compactMap { $0 })
         preloadTask = Task {
@@ -340,12 +386,18 @@ final class PlayerController {
             if let current, !current.isComplete { _ = try? await current.waitUntilComplete() }
             guard !Task.isCancelled else { return }
             await TrackCache.shared.keepLoading(only: keep)
-            guard let src = try? await source(for: next.song), !Task.isCancelled else { return }
+            guard let src = try? await source(for: next.song), !Task.isCancelled else {
+                if !Task.isCancelled { preloadedFor = nil }
+                return
+            }
             tokenCounter += 1
             let token = tokenCounter
+            let item = await item(for: next.song, source: src, token: token, after: playing)
+            guard !Task.isCancelled else { return }
             preloaded[token] = next.id
             preloadedSources = [token: src]
-            engine.setNext(source: src, token: token)
+            engine.setNext(item)
+            await planTransition(to: next, source: src, item: item, from: playing)
         }
     }
 
@@ -356,6 +408,7 @@ final class PlayerController {
         updateNowPlaying()
         schedulePreload()
         saveQueue()
+        continueIfNeeded()
         if let song = queue.current?.song, !song.isLocal, let client {
             Task { try? await client.scrobble(id: song.id, submission: false) }
         }
@@ -377,8 +430,10 @@ final class PlayerController {
             queue.jump(to: entryID)
         }
         currentToken = token
-        position = 0
+        position = engine.currentToken == token ? engine.currentTime : 0
         isLoading = false
+        applySound()
+        if let s = plannedMix, s.style != .crossfade { lastMixStyle = s.style.rawValue }
         currentSource = preloadedSources[token]
         preloadedSources.removeAll()
         trackDidStart()
@@ -453,11 +508,17 @@ final class PlayerController {
         sleepTimer = .at(Date().addingTimeInterval(Double(minutes) * 60))
     }
 
-    func setSleepTimerEndOfTrack() { sleepTimer = .endOfTrack }
+    func setSleepTimerEndOfTrack() {
+        sleepTimer = .endOfTrack
+        // Der laufende Titel soll ganz zu hören sein
+        if sound.settings.transition != .off { schedulePreload(force: true) }
+    }
 
     func cancelSleepTimer() {
+        let mixes = sleepTimer == .endOfTrack && sound.settings.transition != .off
         sleepTimer = .off
-        engine.engine.mainMixerNode.outputVolume = baseVolume
+        if mixes { schedulePreload(force: true) }
+        engine.volume = baseVolume
     }
 
     /// Lautstärke der App ohne Ausblenden (das iPhone regelt nur über die Systemlautstärke)
@@ -475,15 +536,15 @@ final class PlayerController {
         if left <= 0 {
             sleepTimer = .off
             if isPlaying { pause() }
-            engine.engine.mainMixerNode.outputVolume = baseVolume
+            engine.volume = baseVolume
         } else if left < SleepTimer.fade, isPlaying {
-            engine.engine.mainMixerNode.outputVolume = baseVolume * Float(left / SleepTimer.fade)
+            engine.volume = baseVolume * Float(left / SleepTimer.fade)
         }
     }
 
     // MARK: Sperrbildschirm / Kontrollzentrum
 
-    private func updateNowPlaying() {
+    func updateNowPlaying() {
         #if os(macOS)
         // Mac: ohne playbackState erscheint die App nicht unter „Jetzt läuft“ und die Medientasten gehen woanders hin
         MPNowPlayingInfoCenter.default().playbackState = queue.current == nil ? .stopped : isPlaying ? .playing : .paused
@@ -499,8 +560,8 @@ final class PlayerController {
             MPMediaItemPropertyAlbumTitle: song.album ?? "",
             MPMediaItemPropertyPlaybackDuration: duration,
             MPNowPlayingInfoPropertyElapsedPlaybackTime: position,
-            MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? 1.0 : 0.0,
-            MPNowPlayingInfoPropertyDefaultPlaybackRate: 1.0,
+            MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? playbackSpeed : 0.0,
+            MPNowPlayingInfoPropertyDefaultPlaybackRate: playbackSpeed,
             MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.audio.rawValue,
         ]
         if artworkFor == song.coverArt, let art = nowPlayingArtwork {

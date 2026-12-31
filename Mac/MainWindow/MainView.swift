@@ -42,6 +42,7 @@ struct MainView: View {
                              set: { if $0 == nil { mac.newPlaylist = nil } })) { req in
             NewPlaylistSheet(songs: req.songs)
         }
+        .sheet(item: Binding(get: { app.songSound }, set: { app.songSound = $0 })) { SongSoundSheet(song: $0) }
         .confirmationDialog(Text("Warteliste behalten?"), isPresented: Binding(get: { mac.keepQueueQuestion != nil },
                                                                             set: { if !$0 { mac.keepQueueQuestion = nil } })) {
             Button("Löschen", role: .destructive) { mac.answerKeepQueue(clear: true, dontAsk: keepQueueDontAsk) }
@@ -79,21 +80,6 @@ struct MainView: View {
             mac.openWindow = { openWindow(id: $0) }
             mac.openSettings = { openSettings() }
             if app.showsLogin && app.accounts.accounts.isEmpty && !app.localMode { mac.showLogin = true }
-        }
-        .task(id: mac.autoplay) { await autoplayLoop() }
-    }
-
-    /// „Automatisch wiedergeben“: am Ende der Warteliste ähnliche Titel anhängen (getSimilarSongs2)
-    private func autoplayLoop() async {
-        while !Task.isCancelled, mac.autoplay {
-            try? await Task.sleep(for: .seconds(3))
-            let p = app.player
-            guard mac.autoplay, p.isPlaying, let song = p.currentSong, !song.isLocal, let client = app.client,
-                  p.queue.upNext.isEmpty, p.queue.source.isEmpty, p.repeatMode == .off else { continue }
-            let similar = (try? await client.similarSongs(id: song.id, count: 20)) ?? []
-            let known = Set(p.queue.history.map(\.song.id) + [song.id])
-            let fresh = similar.filter { !known.contains($0.id) }
-            if !fresh.isEmpty, p.queue.upNext.isEmpty { p.insertUpNext(fresh, at: 0) }
         }
     }
 }

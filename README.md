@@ -71,6 +71,12 @@ A native macOS app (SwiftUI, macOS 15 or newer, version 1.2.0) that looks and wo
 - Files play untouched by default (bit-exact). Optional in *Settings → Tuning*: pitch-shift on the device to A = 432 Hz or A = 444 Hz ("528 Hz") with the tempo unchanged, switchable mid-song without a click – details and measurements in [docs/TUNING.md](docs/TUNING.md)
 - `AVAudioEngine` → own Audio Unit with [signalsmith-stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch) (time-stretch, tempo-preserving) + band-limited resampling (exact pitch ratio, tempo exactly 100 %) → look-ahead peak limiter; ≈ 0.12 s fixed latency
 - **Gapless**: the next song is preloaded and scheduled sample-exactly behind the current one
+- **Equalizer** (off by default): 10 bands with presets, or up to 24 parametric filters; imports AutoEq, Equalizer APO and Peace profiles
+- **Same volume for all songs**: loudness from ReplayGain tags or measured on the device (EBU R128), albums keep their balance
+- **Speed and reverb** (slowed + reverb, sped up, your own mixes), together with 432/528 Hz if you like; equalizer, effect, volume, start and end can also be set per song
+- **Transitions** (off by default): crossfade, or **AutoMix**, which matches beat and tempo like a DJ; consecutive album tracks stay gapless
+- **Keep playing similar songs** when the queue ends; save the queue as a playlist
+- **Straight to the sound card** (Mac): exclusive, bit-perfect output at the song's sample rate; the settings show whether the samples really arrive unaltered
 - Queue modelled after Apple's: *Play Next*, *Play Last*, *Continue Playing from …*, history, drag to reorder, swipe to remove, *Clear*; shuffle and repeat (off/all/one); the queue survives a restart
 - Mini player as `tabViewBottomAccessory`, full-screen player with zoom transition, cover colors, scrubbing, volume, AirPlay
 - Lock screen / Control Center / headphone controls (play, pause, next, previous, scrubbing, shuffle, repeat), background audio, interruptions and route changes
@@ -180,6 +186,7 @@ Regenerate the English strings after adding texts: build the iPhone and the Mac 
 ```
 Shared/API        Subsonic/OpenSubsonic client and models
 Shared/Audio      tuning chain (Audio Unit with signalsmith-stretch, Objective-C++), decoder, gapless engine, track cache
+Shared/Audio/Sound equalizer, reverb, limiter, loudness, AutoMix, exclusive output (C++/Objective-C++)
 Shared/Player     queue (Apple's model) and player controller (lock screen / Now Playing, remote commands, scrobbling)
 Shared/Core       accounts, library index, actions, artwork, app paths (own folders on the Mac)
 Shared/Downloads  offline downloads
@@ -191,7 +198,7 @@ Tests             unit tests (API against a test server, queue, FFT measurement,
 Tests/Fixtures    generated test audio (tools/make-test-audio.sh)
 UITests           iPhone UI flow tests and screenshots
 tools             icon and strings generators, Mac debug remote
-Vendor            signalsmith-stretch + signalsmith-linear (headers, MIT)
+Vendor            signalsmith-stretch + signalsmith-linear (headers, MIT), license of apple-music-rust
 ```
 
 ## License
@@ -200,6 +207,7 @@ Vendor            signalsmith-stretch + signalsmith-linear (headers, MIT)
 
 **Third-party:**
 - [signalsmith-stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch) (time-stretching) and [signalsmith-linear](https://github.com/Signalsmith-Audio/linear) (FFT/STFT) by Signalsmith Audio – MIT, vendored in `Vendor/` with their license files ([Vendor/README.md](Vendor/README.md)).
+- Equalizer, reverb, loudness, AutoMix and exclusive output are ported to C++/Swift from [apple-music-rust](https://github.com/cheditx/apple-music-rust) by cheditx – MIT or Apache-2.0, license files in [Vendor/apple-music-rust](Vendor/apple-music-rust). Thank you! None of its Apple sign-in or streaming code is included.
 - Navidrome (GPL-3.0) is not included – HomeTune only talks to its HTTP API.
 
 ---

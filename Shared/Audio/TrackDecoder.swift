@@ -111,7 +111,7 @@ final class TrackDecoder: @unchecked Sendable {
         }
         inBuffer = AVAudioPCMBuffer(pcmFormat: srcFormat, frameCapacity: 8192)!
         if seconds > 0 {
-            filePos = min(length, AVAudioFramePosition(seconds * rate))
+            filePos = min(length, AVAudioFramePosition((seconds * rate).rounded()))
             file.framePosition = filePos
         }
     }
@@ -133,6 +133,27 @@ final class TrackDecoder: @unchecked Sendable {
             if s.complete { throw error }
             return nil
         }
+    }
+
+    /// Abtastrate und Auflösung der Datei (Bit; 0 = verlustbehaftet), ohne sie zu dekodieren. nil = noch nicht lesbar.
+    static func info(of source: TrackSource) -> (rate: Double, bits: Int)? {
+        let s = source.snapshot
+        if !s.complete { guard source.progressive, s.bytes >= 64 * 1024 else { return nil } }
+        guard let f = try? AVAudioFile(forReading: s.url) else { return nil }
+        let d = f.fileFormat.streamDescription.pointee
+        let bits: Int = switch d.mFormatID {
+        case kAudioFormatLinearPCM: Int(d.mBitsPerChannel)
+        // Bei beiden steht die Auflösung in den Kennzeichen
+        case kAudioFormatFLAC, kAudioFormatAppleLossless: [1: 16, 2: 20, 3: 24, 4: 32][Int(d.mFormatFlags)] ?? 24
+        default: 0
+        }
+        return d.mSampleRate > 0 ? (d.mSampleRate, bits) : nil
+    }
+
+    /// Länge in Sekunden
+    static func length(of source: TrackSource) -> Double? {
+        guard let f = try? AVAudioFile(forReading: source.url), f.fileFormat.sampleRate > 0 else { return nil }
+        return Double(f.length) / f.processingFormat.sampleRate
     }
 
     /// Nächstes Stück oder nil am Dateiende (bzw. wenn noch Daten fehlen).

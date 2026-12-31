@@ -97,6 +97,7 @@ struct OutputDeviceMenu: View {
                     Button {
                         if OutputDevices.select(d.id, on: app.player.engine.engine) {
                             current = d.id
+                            app.player.outputDevice = d.id
                             app.notice.show(String(localized: "Ausgabe: \(d.name)"), icon: d.isAirPlay ? "airplayaudio" : "hifispeaker")
                         }
                     } label: {
@@ -118,6 +119,6 @@ struct OutputDeviceMenu: View {
 
     private func refresh() {
         devices = OutputDevices.all()
-        current = OutputDevices.current(of: app.player.engine.engine) ?? OutputDevices.systemDefault()
+        current = app.player.outputDevice ?? OutputDevices.current(of: app.player.engine.engine) ?? OutputDevices.systemDefault()
     }
 }

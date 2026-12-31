@@ -8,7 +8,7 @@ struct NowPlayingView: View {
     enum Panel { case none, lyrics, queue }
     @State private var panel = Panel.none
     @State private var colors: (Color, Color) = (Color(white: 0.3), Color(white: 0.08))
-    @State private var scrub: Double?
+    @State private var showSound = false
 
     var body: some View {
         let p = app.player
@@ -39,7 +39,7 @@ struct NowPlayingView: View {
                     }
                     .frame(maxHeight: .infinity)
                 }
-                progress(p).padding(.top, 14)
+                PlayerTimeline(p: p).padding(.top, 14)
                 transport(p).padding(.vertical, 18)
                 HStack(spacing: 10) {
                     Image(systemName: "speaker.fill").font(.caption).foregroundStyle(.white.opacity(0.6))
@@ -52,6 +52,18 @@ struct NowPlayingView: View {
             .foregroundStyle(.white)
         }
         .environment(\.colorScheme, .dark)
+        .modifier(SongSheets(active: true))
+        .sheet(isPresented: $showSound) {
+            NavigationStack {
+                SoundView(player: app.player)
+                    .navigationTitle("Klang")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { showSound = false } } }
+            }
+            .tint(.accent)
+            .preferredColorScheme(.dark)
+            .presentationDetents([.medium, .large])
+        }
         .task(id: song?.coverArt) { await loadColors(song?.coverArt) }
     }
 
@@ -83,6 +95,8 @@ struct NowPlayingView: View {
                             Label("Schlaf-Timer", systemImage: app.player.sleepTimer.isOn ? "moon.zzz.fill" : "moon.zzz")
                         }
                         .accessibilityIdentifier("nowPlaying.sleepTimer")
+                        Button("Klang …", systemImage: "slider.vertical.3") { showSound = true }
+                            .accessibilityIdentifier("nowPlaying.sound")
                     }
                 } label: {
                     Image(systemName: "ellipsis").font(.body.weight(.semibold)).frame(width: 34, height: 34)
@@ -108,64 +122,6 @@ struct NowPlayingView: View {
             }
         }
         .onTapGesture { withAnimation(.spring) { panel = .none } }
-    }
-
-    private func progress(_ p: PlayerController) -> some View {
-        let dur = max(p.duration, 0.1)
-        let value = scrub ?? p.position
-        return VStack(spacing: 6) {
-            GeometryReader { geo in
-                let w = geo.size.width
-                ZStack(alignment: .leading) {
-                    Capsule().fill(.white.opacity(0.22))
-                    Capsule().fill(.white.opacity(scrub == nil ? 0.75 : 1))
-                        .frame(width: max(0, min(w, w * value / dur)))
-                }
-                .frame(height: scrub == nil ? 7 : 12)
-                .frame(maxHeight: .infinity)
-                .contentShape(.rect)
-                .gesture(DragGesture(minimumDistance: 0)
-                    .onChanged { g in scrub = min(max(0, g.location.x / w), 1) * dur }
-                    .onEnded { _ in
-                        if let s = scrub { p.seek(to: s) }
-                        scrub = nil
-                    })
-                .animation(.easeOut(duration: 0.15), value: scrub == nil)
-            }
-            .frame(height: 20)
-            .accessibilityElement()
-            .accessibilityLabel(Text("Titelposition"))
-            .accessibilityValue(Text(verbatim: "\(Fmt.time(value)) / \(Fmt.time(dur))"))
-            .accessibilityAdjustableAction { dir in
-                p.skip(by: dir == .increment ? 15 : -15)
-            }
-            HStack {
-                Text(Fmt.time(value)).monospacedDigit()
-                Spacer()
-                formatBadge(p.currentSong)
-                Spacer()
-                Text(verbatim: "-" + Fmt.time(max(0, dur - value))).monospacedDigit()
-            }
-            .font(.caption.weight(.medium))
-            .foregroundStyle(.white.opacity(0.6))
-        }
-    }
-
-    /// Dezentes Kennzeichen mit dem Dateiformat (wie Apples „Lossless“-Chip). Die Stimmung steht nur in den
-    /// Einstellungen.
-    @ViewBuilder private func formatBadge(_ song: Song?) -> some View {
-        if let f = song?.formatBadge {
-            HStack(spacing: 5) {
-                Image(systemName: "waveform").font(.caption2)
-                Text(verbatim: f)
-            }
-            .font(.caption2.weight(.semibold))
-            .padding(.horizontal, 7).padding(.vertical, 2)
-            .background(.white.opacity(0.12), in: .capsule)
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel(Text("Dateiformat \(f)"))
-            .accessibilityIdentifier("formatBadge")
-        }
     }
 
     private func transport(_ p: PlayerController) -> some View {
@@ -222,5 +178,70 @@ struct NowPlayingView: View {
     private func loadColors(_ cover: String?) async {
         guard let cover, let img = await Artwork.image(id: cover, size: 120, client: app.client) else { return }
         colors = img.dominantColors()
+    }
+}
+
+/// Zeitleiste mit Format-Kennzeichen. Eigene Ansicht, damit der Fortschritt nicht den ganzen Player samt offenem
+/// Menü viermal je Sekunde neu aufbaut.
+private struct PlayerTimeline: View {
+    let p: PlayerController
+    @State private var scrub: Double?
+
+    var body: some View {
+        let dur = max(p.duration, 0.1)
+        let value = scrub ?? p.position
+        return VStack(spacing: 6) {
+            GeometryReader { geo in
+                let w = geo.size.width
+                ZStack(alignment: .leading) {
+                    Capsule().fill(.white.opacity(0.22))
+                    Capsule().fill(.white.opacity(scrub == nil ? 0.75 : 1))
+                        .frame(width: max(0, min(w, w * value / dur)))
+                }
+                .frame(height: scrub == nil ? 7 : 12)
+                .frame(maxHeight: .infinity)
+                .contentShape(.rect)
+                .gesture(DragGesture(minimumDistance: 0)
+                    .onChanged { g in scrub = min(max(0, g.location.x / w), 1) * dur }
+                    .onEnded { _ in
+                        if let s = scrub { p.seek(to: s) }
+                        scrub = nil
+                    })
+                .animation(.easeOut(duration: 0.15), value: scrub == nil)
+            }
+            .frame(height: 20)
+            .accessibilityElement()
+            .accessibilityLabel(Text("Titelposition"))
+            .accessibilityValue(Text(verbatim: "\(Fmt.time(value)) / \(Fmt.time(dur))"))
+            .accessibilityAdjustableAction { dir in
+                p.skip(by: dir == .increment ? 15 : -15)
+            }
+            HStack {
+                Text(Fmt.time(value)).monospacedDigit()
+                Spacer()
+                formatBadge(p.currentSong)
+                Spacer()
+                Text(verbatim: "-" + Fmt.time(max(0, dur - value))).monospacedDigit()
+            }
+            .font(.caption.weight(.medium))
+            .foregroundStyle(.white.opacity(0.6))
+        }
+    }
+
+    /// Dezentes Kennzeichen mit dem Dateiformat (wie Apples „Lossless“-Chip). Die Stimmung steht nur in den
+    /// Einstellungen.
+    @ViewBuilder private func formatBadge(_ song: Song?) -> some View {
+        if let f = song?.formatBadge {
+            HStack(spacing: 5) {
+                Image(systemName: "waveform").font(.caption2)
+                Text(verbatim: f)
+            }
+            .font(.caption2.weight(.semibold))
+            .padding(.horizontal, 7).padding(.vertical, 2)
+            .background(.white.opacity(0.12), in: .capsule)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(Text("Dateiformat \(f)"))
+            .accessibilityIdentifier("formatBadge")
+        }
     }
 }

@@ -213,6 +213,16 @@
         }
       }
     },
+    "%lld Zeilen konnten nicht übernommen werden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld lines could not be read."
+          }
+        }
+      }
+    },
     "%lld kbit/s": {
       "localizations": {
         "en": {
@@ -235,6 +245,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$lld new, %2$lld removed"
+          }
+        }
+      }
+    },
+    "10 Regler": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10 Bands"
           }
         }
       }
@@ -355,6 +375,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "AirPlay"
+          }
+        }
+      }
+    },
+    "Aktuelle sichern …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save Current …"
+          }
+        }
+      }
+    },
+    "Akustisch": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acoustic"
           }
         }
       }
@@ -509,6 +549,16 @@
         }
       }
     },
+    "Alles auf Original zurücksetzen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset Everything to Original"
+          }
+        }
+      }
+    },
     "Alles zufällig": {
       "localizations": {
         "en": {
@@ -555,6 +605,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Play Next"
+          }
+        }
+      }
+    },
+    "Als Text kopieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy as Text"
+          }
+        }
+      }
+    },
+    "Am Ende der Warteliste geht es mit ähnlicher Musik aus deiner Mediathek weiter.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When the queue ends, similar music from your library keeps playing."
           }
         }
       }
@@ -699,6 +769,16 @@
         }
       }
     },
+    "Aus Datei laden …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Load from File …"
+          }
+        }
+      }
+    },
     "Aus MiniPlayer wechseln": {
       "localizations": {
         "en": {
@@ -819,12 +899,42 @@
         }
       }
     },
+    "Ausgabegerät getrennt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Output device disconnected"
+          }
+        }
+      }
+    },
+    "Ausgeschaltet läuft die Musik unverändert.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When off, the music plays unaltered."
+          }
+        }
+      }
+    },
     "Auswahl aufheben": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Deselect All"
+          }
+        }
+      }
+    },
+    "AutoMix": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AutoMix"
           }
         }
       }
@@ -885,6 +995,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quit"
+          }
+        }
+      }
+    },
+    "Beginnt bei": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starts at"
           }
         }
       }
@@ -1029,12 +1149,52 @@
         }
       }
     },
+    "Dance": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dance"
+          }
+        }
+      }
+    },
     "Darstellung": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "View"
+          }
+        }
+      }
+    },
+    "Das Ausgabegerät gehört beim Abspielen allein HomeTune und läuft in der Abtastrate des Titels. Andere Programme sind dann nicht zu hören; Klang, Stimmung und Übergänge ruhen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "During playback, HomeTune has exclusive use of the output device, which runs at the song’s sample rate. Other apps can’t be heard then; sound settings, tuning and transitions are paused."
+          }
+        }
+      }
+    },
+    "Das Ende eines Titels und der Anfang des nächsten blenden ineinander. Alben bleiben lückenlos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The end of a song and the start of the next blend together. Albums stay gapless."
+          }
+        }
+      }
+    },
+    "Das Gerät beherrscht die Auflösung des Titels nicht.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The device doesn’t support the song’s bit depth."
           }
         }
       }
@@ -1169,6 +1329,16 @@
         }
       }
     },
+    "Deep": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deep"
+          }
+        }
+      }
+    },
     "Dein Signatur-Profil gilt für die App-ID %@. Damit der Dateien-Dialog Musik übergeben kann, im Sideload-Tool die Bundle-ID auf %@ setzen.": {
       "localizations": {
         "de": {
@@ -1221,6 +1391,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "The file is in the HomeTune folder. Delete it there as well?"
+          }
+        }
+      }
+    },
+    "Die Samples kommen unverändert an.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The samples arrive unaltered."
           }
         }
       }
@@ -1291,6 +1471,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "There’s no music in this queue."
+          }
+        }
+      }
+    },
+    "Direkt an die Soundkarte (unverändert)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Straight to the Sound Card (Bit-Perfect)"
+          }
+        }
+      }
+    },
+    "Direkte Ausgabe nicht möglich": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direct output not possible"
           }
         }
       }
@@ -1385,12 +1585,52 @@
         }
       }
     },
+    "Effekt sichern": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save Effect"
+          }
+        }
+      }
+    },
+    "Eigene": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom"
+          }
+        }
+      }
+    },
+    "Eigenes Tempo und eigener Hall": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Own Speed and Reverb"
+          }
+        }
+      }
+    },
     "Ein": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "On"
+          }
+        }
+      }
+    },
+    "Eingefügtes Profil": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasted Profile"
           }
         }
       }
@@ -1435,6 +1675,16 @@
         }
       }
     },
+    "Electronic": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Electronic"
+          }
+        }
+      }
+    },
     "Empfangene Dateien": {
       "localizations": {
         "en": {
@@ -1455,12 +1705,42 @@
         }
       }
     },
+    "Endet bei": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ends at"
+          }
+        }
+      }
+    },
     "Entfernen": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Remove"
+          }
+        }
+      }
+    },
+    "Equalizer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equalizer"
+          }
+        }
+      }
+    },
+    "Equalizer, gleiche Lautstärke, Tempo, Hall, Überblenden und AutoMix. Ausgeschaltet bleibt die Musik unverändert.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equalizer, even volume, speed, reverb, crossfade and AutoMix. When off, the music stays unaltered."
           }
         }
       }
@@ -1575,12 +1855,42 @@
         }
       }
     },
+    "Filter": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filters"
+          }
+        }
+      }
+    },
     "Filter deaktivieren": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Turn Off Filter"
+          }
+        }
+      }
+    },
+    "Filter entfernen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove Filter"
+          }
+        }
+      }
+    },
+    "Filter hinzufügen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Filter"
           }
         }
       }
@@ -1685,6 +1995,16 @@
         }
       }
     },
+    "Gesichert": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved"
+          }
+        }
+      }
+    },
     "Gezählt seit %@": {
       "localizations": {
         "en": {
@@ -1701,6 +2021,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Applies to newly loaded songs. Downloads stay original. Gapless playback is always on."
+          }
+        }
+      }
+    },
+    "Gleiche Lautstärke für alle Titel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Same Volume for All Songs"
+          }
+        }
+      }
+    },
+    "Glocke": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peak"
           }
         }
       }
@@ -1745,6 +2085,16 @@
         }
       }
     },
+    "Hall": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reverb"
+          }
+        }
+      }
+    },
     "Hinzufügen": {
       "localizations": {
         "en": {
@@ -1775,6 +2125,26 @@
         }
       }
     },
+    "Hip-Hop": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hip-Hop"
+          }
+        }
+      }
+    },
+    "Hochpass": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "High Pass"
+          }
+        }
+      }
+    },
     "HomeTune": {
       "localizations": {
         "en": {
@@ -1785,12 +2155,12 @@
         }
       }
     },
-    "HomeTune ist freie Software (GPLv3). Tonhöhe: signalsmith-stretch (MIT).": {
+    "HomeTune ist freie Software (GPLv3). Tonhöhe: signalsmith-stretch (MIT). Equalizer, Hall und AutoMix nach apple-music-rust (MIT/Apache-2.0).": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "HomeTune is free software (GPLv3). Pitch: signalsmith-stretch (MIT)."
+            "value": "HomeTune is free software (GPLv3). Pitch: signalsmith-stretch (MIT). Equalizer, reverb and AutoMix based on apple-music-rust (MIT/Apache-2.0)."
           }
         }
       }
@@ -1801,6 +2171,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "HomeTune only remembers where your music is. Removing takes it out of the library – the files themselves stay untouched."
+          }
+        }
+      }
+    },
+    "HomeTune mischt wie ein DJ: Takt und Tempo werden angeglichen, der Übergang sitzt an einer passenden Stelle. Alben bleiben lückenlos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HomeTune mixes like a DJ: beat and tempo are matched, and the transition happens at a fitting point. Albums stay gapless."
           }
         }
       }
@@ -1851,6 +2231,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Heavy Rotation"
+          }
+        }
+      }
+    },
+    "Höhen (Kuhschwanz)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "High Shelf"
           }
         }
       }
@@ -1961,12 +2351,32 @@
         }
       }
     },
+    "In diesem Text steht kein Equalizer-Profil.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This text doesn’t contain an equalizer profile."
+          }
+        }
+      }
+    },
     "In diesem Zeitraum wurde nichts gezählt.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Nothing was counted in this period."
+          }
+        }
+      }
+    },
+    "In dieser Datei steht kein Equalizer-Profil.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This file doesn’t contain an equalizer profile."
           }
         }
       }
@@ -1987,6 +2397,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Year"
+          }
+        }
+      }
+    },
+    "Jazz": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazz"
+          }
+        }
+      }
+    },
+    "Jetzige Stelle übernehmen (%@)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Current Position (%@)"
           }
         }
       }
@@ -2191,12 +2621,92 @@
         }
       }
     },
+    "Kerbe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notch"
+          }
+        }
+      }
+    },
+    "Klang": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sound"
+          }
+        }
+      }
+    },
+    "Klang dieses Titels …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sound of This Song …"
+          }
+        }
+      }
+    },
+    "Klang und Übergänge": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sound and Transitions"
+          }
+        }
+      }
+    },
+    "Klang …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sound …"
+          }
+        }
+      }
+    },
+    "Klassik": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Classical"
+          }
+        }
+      }
+    },
+    "Klavier": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piano"
+          }
+        }
+      }
+    },
     "Klein": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Small"
+          }
+        }
+      }
+    },
+    "Kleine Lautsprecher": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Small Speakers"
           }
         }
       }
@@ -2301,12 +2811,42 @@
         }
       }
     },
+    "Konzertsaal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Concert Hall"
+          }
+        }
+      }
+    },
     "Kopieren": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Copy"
+          }
+        }
+      }
+    },
+    "Kurve des Equalizers": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equalizer curve"
+          }
+        }
+      }
+    },
+    "Kurz": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Short"
           }
         }
       }
@@ -2371,6 +2911,36 @@
         }
       }
     },
+    "Lang": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Long"
+          }
+        }
+      }
+    },
+    "Latin": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latin"
+          }
+        }
+      }
+    },
+    "Lautstärke": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume"
+          }
+        }
+      }
+    },
     "Lautstärke erhöhen": {
       "localizations": {
         "en": {
@@ -2407,6 +2977,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Create a playlist with ⌘N or drag songs onto “Playlists” in the sidebar."
+          }
+        }
+      }
+    },
+    "Leise Titel werden lauter, laute leiser – ohne zu übersteuern. Aufeinanderfolgende Titel eines Albums behalten ihr Verhältnis.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quiet songs get louder, loud ones quieter – without clipping. Consecutive songs of an album keep their balance."
           }
         }
       }
@@ -2501,6 +3081,16 @@
         }
       }
     },
+    "Linear": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flat"
+          }
+        }
+      }
+    },
     "Link kopieren": {
       "localizations": {
         "en": {
@@ -2527,6 +3117,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "List"
+          }
+        }
+      }
+    },
+    "Loudness": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loudness"
+          }
+        }
+      }
+    },
+    "Lounge": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lounge"
+          }
+        }
+      }
+    },
+    "Länge": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Length"
           }
         }
       }
@@ -2621,6 +3241,36 @@
         }
       }
     },
+    "Mehr Bass": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bass Booster"
+          }
+        }
+      }
+    },
+    "Mehr Gesang": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vocal Booster"
+          }
+        }
+      }
+    },
+    "Mehr Höhen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treble Booster"
+          }
+        }
+      }
+    },
     "Mehr von %@": {
       "localizations": {
         "en": {
@@ -2707,6 +3357,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Minutes"
+          }
+        }
+      }
+    },
+    "Mischungen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mixes"
           }
         }
       }
@@ -2971,6 +3631,16 @@
         }
       }
     },
+    "Nightcore": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nightcore"
+          }
+        }
+      }
+    },
     "Noch keine Musik": {
       "localizations": {
         "en": {
@@ -2987,6 +3657,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "No Stats Yet"
+          }
+        }
+      }
+    },
+    "Normal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal"
           }
         }
       }
@@ -3067,6 +3747,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Next Track"
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
           }
         }
       }
@@ -3311,12 +4001,72 @@
         }
       }
     },
+    "Pop": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pop"
+          }
+        }
+      }
+    },
+    "Preamp: …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preamp: …"
+          }
+        }
+      }
+    },
+    "Profil": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile"
+          }
+        }
+      }
+    },
+    "Profil einfügen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste Profile"
+          }
+        }
+      }
+    },
+    "Profile": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profiles"
+          }
+        }
+      }
+    },
     "Quelle": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Source"
+          }
+        }
+      }
+    },
+    "R&B": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "R&B"
           }
         }
       }
@@ -3347,6 +4097,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Order"
+          }
+        }
+      }
+    },
+    "Rock": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rock"
           }
         }
       }
@@ -3471,6 +4231,26 @@
         }
       }
     },
+    "Sichern": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
+    "Slowed + Reverb": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slowed + Reverb"
+          }
+        }
+      }
+    },
     "Sobald du Musik hörst, erscheint hier deine Auswertung. Sie bleibt auf diesem Mac.": {
       "localizations": {
         "en": {
@@ -3521,6 +4301,16 @@
         }
       }
     },
+    "Sped up": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sped Up"
+          }
+        }
+      }
+    },
     "Speicher": {
       "localizations": {
         "en": {
@@ -3547,6 +4337,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Play a song to see its lyrics here."
+          }
+        }
+      }
+    },
+    "Sprache": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spoken Word"
           }
         }
       }
@@ -3701,6 +4501,66 @@
         }
       }
     },
+    "Tempo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speed"
+          }
+        }
+      }
+    },
+    "Tempo und Hall": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speed and Reverb"
+          }
+        }
+      }
+    },
+    "Text aus AutoEq, Equalizer APO oder Peace.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text from AutoEq, Equalizer APO or Peace."
+          }
+        }
+      }
+    },
+    "Text einfügen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste Text …"
+          }
+        }
+      }
+    },
+    "Tiefen (Kuhschwanz)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Low Shelf"
+          }
+        }
+      }
+    },
+    "Tiefpass": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Low Pass"
+          }
+        }
+      }
+    },
     "Titel": {
       "localizations": {
         "en": {
@@ -3717,6 +4577,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Songs on this iPhone can only be in playlists on this iPhone."
+          }
+        }
+      }
+    },
+    "Titel folgen lückenlos aufeinander.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Songs follow each other without gaps."
           }
         }
       }
@@ -3747,6 +4617,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Track Position"
+          }
+        }
+      }
+    },
+    "Tonhöhe beibehalten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep Pitch"
           }
         }
       }
@@ -3787,6 +4667,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rename"
+          }
+        }
+      }
+    },
+    "Umgerechnet: Das Gerät beherrscht die Abtastrate des Titels nicht.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Converted: The device doesn’t support the song’s sample rate."
           }
         }
       }
@@ -3843,6 +4733,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connected: %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "Verlangsamt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slowed"
           }
         }
       }
@@ -3917,6 +4817,26 @@
         }
       }
     },
+    "Verändert: Die Lautstärke in HomeTune steht nicht auf Maximum.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altered: The volume in HomeTune is not at maximum."
+          }
+        }
+      }
+    },
+    "Verändert: Dieses Gerät ist ein Programm, das den Ton weiterreicht. Wähle neben der Lautstärke eine echte Soundkarte.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altered: This device is an app that passes the sound on. Choose a real sound card next to the volume slider."
+          }
+        }
+      }
+    },
     "Veröffentlicht %@": {
       "localizations": {
         "en": {
@@ -3967,6 +4887,16 @@
         }
       }
     },
+    "Voreinstellung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preset"
+          }
+        }
+      }
+    },
     "Vorheriger Titel": {
       "localizations": {
         "en": {
@@ -3987,6 +4917,16 @@
         }
       }
     },
+    "Vorverstärkung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preamp"
+          }
+        }
+      }
+    },
     "Warnhinweise:": {
       "localizations": {
         "en": {
@@ -4003,6 +4943,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Playing Next"
+          }
+        }
+      }
+    },
+    "Warteliste als Playlist sichern": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save Queue as Playlist"
+          }
+        }
+      }
+    },
+    "Warteliste als Playlist sichern …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save Queue as Playlist …"
           }
         }
       }
@@ -4083,6 +5043,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Show More History"
+          }
+        }
+      }
+    },
+    "Weniger Bass": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bass Reducer"
+          }
+        }
+      }
+    },
+    "Weniger Höhen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treble Reducer"
+          }
+        }
+      }
+    },
+    "Wie alle Titel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Same as All Songs"
           }
         }
       }
@@ -4187,6 +5177,16 @@
         }
       }
     },
+    "Wird beim Abspielen aktiv.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Becomes active during playback."
+          }
+        }
+      }
+    },
     "Wird eingelesen …": {
       "localizations": {
         "en": {
@@ -4213,6 +5213,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Downloading"
+          }
+        }
+      }
+    },
+    "Wirkt zusammen mit der Stimmung (432 Hz, 528 Hz).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Works together with the tuning (432 Hz, 528 Hz)."
           }
         }
       }
@@ -4437,6 +5447,16 @@
         }
       }
     },
+    "Zum Beispiel, um ein langes Intro zu überspringen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For example, to skip a long intro."
+          }
+        }
+      }
+    },
     "Zum MiniPlayer wechseln": {
       "localizations": {
         "en": {
@@ -4631,6 +5651,26 @@
         }
       }
     },
+    "Ähnliche Titel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Similar Songs"
+          }
+        }
+      }
+    },
+    "Ähnliche Titel weiterspielen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep Playing Similar Songs"
+          }
+        }
+      }
+    },
     "Ältestes zuerst": {
       "localizations": {
         "en": {
@@ -4661,12 +5701,62 @@
         }
       }
     },
+    "Überblenden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crossfade"
+          }
+        }
+      }
+    },
+    "Übergang": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transition"
+          }
+        }
+      }
+    },
+    "Übergänge": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transitions"
+          }
+        }
+      }
+    },
+    "Übernehmen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply"
+          }
+        }
+      }
+    },
     "Überspringen": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Skip"
+          }
+        }
+      }
+    },
+    "Übersteuern vermeiden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prevent Clipping"
           }
         }
       }

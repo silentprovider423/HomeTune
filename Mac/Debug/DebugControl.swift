@@ -71,6 +71,28 @@ enum DebugControl {
             // weitere Alben „Als Nächstes“ einreihen (für die rechte Spalte)
             guard let a = app.library.albums.first(where: { $0.name == arg }) else { return }
             Task { app.player.playLast(await app.songs(of: a)) }
+        case "sound":
+            // „sound eq|points|level|slowed|crossfade|automix|autoplay|off“
+            var s = app.player.sound.settings
+            switch arg {
+            case "eq": s.mode = .bands; s.bands = EqPreset.named("Rock")!.bands; s.eqOn = true
+            case "points": NotificationCenter.default.post(name: Notification.Name("HomeTune.debugProfile"), object: "Preamp: -5.5 dB\nFilter 1: ON LSC Fc 105 Hz Gain 5.5 dB Q 0.7\nFilter 2: ON PK Fc 800 Hz Gain -3 dB Q 1.4\nFilter 3: ON PK Fc 3200 Hz Gain 4 dB Q 2\nFilter 4: ON HSC Fc 9000 Hz Gain 3 dB Q 0.7"); return
+            case "level": s.level = true
+            case "slowed": s.effect = SavedEffect.builtIn[0].effect
+            case "crossfade": s.transition = .crossfade
+            case "automix": s.transition = .autoMix
+            case "autoplay": s.autoplay = true
+            case "exclusive": s.exclusive = true
+            default: s = SoundSettings()
+            }
+            app.player.sound.settings = s
+        case "song-sound": app.songSound = arg == "off" ? nil : app.player.currentSong
+        case "save-queue": mac.newPlaylist = app.player.queue.songs
+        case "listen":
+            // stumm weiterspielen (Übergänge beobachten): „listen 200“ = ab Sekunde 200
+            app.player.volume = 0
+            app.player.play()
+            if let t = Double(arg) { app.player.seek(to: t) }
         case "pause": app.player.pause()
         case "stop": app.player.stopAndClear()
         case "settings":
@@ -97,6 +119,7 @@ enum DebugControl {
             if sub.first == "settings", sub.count == 2, let w = settingsWindow { snapshot(w, to: sub[1]) }
             else if sub.first == "mini", sub.count == 2,
                     let w = NSApp.windows.first(where: { ($0.identifier?.rawValue ?? "").hasPrefix("mini") && $0.isVisible }) { snapshot(w, to: sub[1]) }
+            else if sub.first == "sheet", sub.count == 2, let w = mainWindow?.attachedSheet { snapshot(w, to: sub[1]) }
             else if let w = mainWindow { snapshot(w, to: arg) }
         case "dump":
             // Symbolleiste beschreiben (Fehlersuche)
@@ -109,10 +132,13 @@ enum DebugControl {
             }
             let p = app.player
             out += "player playing=\(p.isPlaying) title=\(p.currentSong?.title ?? "-") position=\(p.position) sleep=\(p.sleepTimer)\n"
+            out += "sound mix=\(p.plannedMix.map { "Stil \($0.style.rawValue) ab \($0.leaves) s, \($0.length) s" } ?? "-") gains=\(p.gains) speed=\(p.playbackSpeed) up=\(p.queue.upNext.count) rest=\(p.queue.source.count) error=\(p.lastError ?? "-") output=\(p.directOutput.map { "\($0)" } ?? "-")\n"
             try? out.write(toFile: arg, atomically: true, encoding: .utf8)
         case "scroll":
             // „scroll 0.5“ = längste Liste im Hauptfenster an diese Stelle (0…1) rollen
             scroll(to: Double(arg) ?? 0)
+        case "scroll-settings": scroll(to: Double(arg) ?? 0, in: settingsWindow)
+        case "scroll-sheet": scroll(to: Double(arg) ?? 0, in: mainWindow?.attachedSheet)
         case "stress":
             // „stress 20“ = so viele Sekunden lang rollen und dabei die Ansicht wechseln (Absturzsuche)
             stress(seconds: Double(arg) ?? 10, mac: mac)
@@ -127,8 +153,8 @@ enum DebugControl {
         ((view as? NSScrollView).map { [$0] } ?? []) + view.subviews.flatMap { scrollViews(in: $0) }
     }
 
-    private static func scroll(to fraction: Double) {
-        guard let root = mainWindow?.contentView else { return }
+    private static func scroll(to fraction: Double, in window: NSWindow? = nil) {
+        guard let root = (window ?? mainWindow)?.contentView else { return }
         let all = scrollViews(in: root).sorted { ($0.documentView?.frame.height ?? 0) > ($1.documentView?.frame.height ?? 0) }
         guard let sv = all.first, let doc = sv.documentView else { return }
         let y = max(0, doc.frame.height - sv.contentView.bounds.height) * fraction

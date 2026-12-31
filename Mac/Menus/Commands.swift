@@ -216,6 +216,13 @@ private struct ControlsMenu: View {
         Menu("Schlaf-Timer") {
             SleepTimerMenuItems(player: p)
         }
+        Button("Klang …") {
+            UserDefaults.standard.set(5, forKey: "mac.settingsTab")
+            mac.openSettings?()
+        }
+        .keyboardShortcut("e", modifiers: [.command, .option])
+        Button("Warteliste als Playlist sichern …") { mac.openMainWindow?(); mac.newPlaylist = p.queue.songs }
+            .disabled(p.queue.isEmpty)
         Divider()
         Button("Zurück") { mac.back() }
             .keyboardShortcut("[")

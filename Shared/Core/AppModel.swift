@@ -96,6 +96,8 @@ final class AppModel {
     var showSettings = false
     /// Blatt „Zur Playlist hinzufügen“ für diese Titel
     var addToPlaylist: [Song]?
+    /// Blatt „Klang-Einstellungen“ für diesen Titel
+    var songSound: Song?
     /// Dateien-Dialog für „Musik hinzufügen“
     var importRequest: LocalImportKind?
     /// Titel aus dem HomeTune-Ordner, für die gefragt wird, ob auch die Datei gelöscht werden soll
